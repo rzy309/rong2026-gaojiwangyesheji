@@ -1,0 +1,70 @@
+<!--
+  姓名：荣子祎 | 学号：24001010309 | 时间：2026-11-30 | 大模型：DeepSeek-V4.1-Flash
+  项目：博客静态网页元素实现（模仿）
+  说明：首页展示个人信息、项目信息与全部已完成页面的导航入口
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>博客静态网页元素实现 | 24001010309 荣子祎</title>
+  <link rel="stylesheet" href="css/rong_index.css">
+</head>
+<body>
+  <!-- 背景动画画布 -->
+  <canvas id="rongCanvas" class="rong_canvas"></canvas>
+
+  <main class="rong_page">
+    <header class="rong_hero rong_card">
+      <span class="rong_badge">项目类别：模仿</span>
+      <h1 class="rong_title">博客静态网页元素实现</h1>
+      <p class="rong_subtitle">使用原生 HTML、CSS、JavaScript 还原博客页面中的常见元素与排版</p>
+
+      <div class="rong_meta">
+        <div class="rong_meta_item">
+          <span class="rong_meta_label">姓名</span>
+          <span class="rong_meta_value">荣子祎</span>
+        </div>
+        <div class="rong_meta_item">
+          <span class="rong_meta_label">学号</span>
+          <span class="rong_meta_value">24001010309</span>
+        </div>
+        <div class="rong_meta_item">
+          <span class="rong_meta_label">技术栈</span>
+          <span class="rong_meta_value">原生三件套 + Canvas</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="rong_section">
+      <div class="rong_section_head">
+        <h2 class="rong_section_title">页面导航</h2>
+        <span class="rong_section_hint">已完成页面</span>
+      </div>
+
+      <ul class="rong_nav" id="rongNavList">
+        <li class="rong_nav_item">
+          <a class="rong_nav_link" href="index.html">
+            <span class="rong_nav_index">01</span>
+            <span class="rong_nav_body">
+              <span class="rong_nav_title">首页导航</span>
+              <span class="rong_nav_desc">项目首页，展示个人信息与全部已完成页面的导航入口</span>
+            </span>
+            <span class="rong_nav_arrow">→</span>
+          </a>
+        </li>
+      </ul>
+
+      <p class="rong_note" id="rongNavNote">页面链接由后端接口 /api/rong/page/list 提供，加载中……</p>
+    </section>
+
+    <footer class="rong_footer">
+      <span>24001010309 荣子祎</span>
+      <span>博客静态网页元素实现 · 2026</span>
+    </footer>
+  </main>
+
+  <script src="js/rong_index.js"></script>
+</body>
+</html>

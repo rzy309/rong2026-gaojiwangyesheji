@@ -1,0 +1,291 @@
+/* 姓名：荣子祎 | 学号：24001010309 | 时间：2026-11-30 | 大模型：DeepSeek-V4.1-Flash */
+/* 首页样式：深色渐变背景 + 玻璃拟态卡片 */
+
+:root {
+  --rong_bg_deep: #070d1b;
+  --rong_bg_mid: #101c33;
+  --rong_line: rgba(255, 255, 255, 0.12);
+  --rong_text: #eef3ff;
+  --rong_text_soft: #9fb0cc;
+  --rong_accent: #4fd1c5;
+  --rong_accent_2: #7c8cf8;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+  color: var(--rong_text);
+  background: radial-gradient(circle at 20% 10%, #16294a 0%, var(--rong_bg_mid) 38%, var(--rong_bg_deep) 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 背景动画画布 */
+.rong_canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.rong_page {
+  position: relative;
+  z-index: 1;
+  width: min(1040px, 92vw);
+  margin: 0 auto;
+  padding: 72px 0 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.rong_card {
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid var(--rong_line);
+  border-radius: 24px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 26px 60px rgba(3, 8, 20, 0.45);
+}
+
+/* 顶部信息区 */
+.rong_hero {
+  padding: 46px 44px 40px;
+  opacity: 0;
+  transform: translateY(18px);
+  animation: rongFadeUp 0.8s ease forwards;
+}
+
+.rong_badge {
+  display: inline-block;
+  padding: 6px 16px;
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: var(--rong_accent);
+  border: 1px solid rgba(79, 209, 197, 0.45);
+  border-radius: 999px;
+  background: rgba(79, 209, 197, 0.09);
+}
+
+.rong_title {
+  margin: 22px 0 12px;
+  font-size: clamp(30px, 4.4vw, 46px);
+  font-weight: 700;
+  letter-spacing: 2px;
+  line-height: 1.25;
+  background: linear-gradient(100deg, #ffffff 10%, #9fe8df 55%, #a7b2ff 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.rong_subtitle {
+  font-size: 15px;
+  line-height: 1.9;
+  color: var(--rong_text_soft);
+  max-width: 640px;
+}
+
+.rong_meta {
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
+}
+
+.rong_meta_item {
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.rong_meta_item:hover {
+  border-color: rgba(79, 209, 197, 0.45);
+  transform: translateY(-3px);
+}
+
+.rong_meta_label {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  color: var(--rong_text_soft);
+  margin-bottom: 8px;
+}
+
+.rong_meta_value {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+/* 导航区 */
+.rong_section {
+  opacity: 0;
+  transform: translateY(18px);
+  animation: rongFadeUp 0.8s ease 0.15s forwards;
+}
+
+.rong_section_head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  padding: 0 4px;
+}
+
+.rong_section_title {
+  font-size: 20px;
+  letter-spacing: 2px;
+  font-weight: 600;
+}
+
+.rong_section_hint {
+  font-size: 13px;
+  color: var(--rong_text_soft);
+  letter-spacing: 1px;
+}
+
+.rong_nav {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rong_nav_item {
+  animation: rongFadeIn 0.5s ease both;
+}
+
+.rong_nav_link {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 24px;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid var(--rong_line);
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.rong_nav_link:hover {
+  background: rgba(124, 140, 248, 0.12);
+  border-color: rgba(124, 140, 248, 0.55);
+  transform: translateX(6px);
+}
+
+.rong_nav_index {
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: var(--rong_accent);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(79, 209, 197, 0.1);
+  border: 1px solid rgba(79, 209, 197, 0.3);
+}
+
+.rong_nav_body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.rong_nav_title {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.rong_nav_desc {
+  font-size: 13px;
+  color: var(--rong_text_soft);
+  line-height: 1.7;
+}
+
+.rong_nav_arrow {
+  font-size: 18px;
+  color: var(--rong_text_soft);
+  transition: transform 0.25s ease, color 0.25s ease;
+}
+
+.rong_nav_link:hover .rong_nav_arrow {
+  transform: translateX(4px);
+  color: var(--rong_accent);
+}
+
+.rong_note {
+  margin-top: 16px;
+  padding: 0 4px;
+  font-size: 12px;
+  color: rgba(159, 176, 204, 0.75);
+  letter-spacing: 0.5px;
+}
+
+.rong_footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 22px 6px 0;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: rgba(159, 176, 204, 0.7);
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+@keyframes rongFadeUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rongFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 640px) {
+  .rong_page {
+    padding: 40px 0 32px;
+    gap: 26px;
+  }
+
+  .rong_hero {
+    padding: 32px 22px 28px;
+  }
+
+  .rong_nav_link {
+    padding: 16px 16px;
+    gap: 14px;
+  }
+
+  .rong_nav_index {
+    display: none;
+  }
+}

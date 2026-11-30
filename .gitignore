@@ -1,0 +1,21 @@
+# 姓名：荣子祎 | 学号：24001010309 | 时间：2026-11-30 | 大模型：DeepSeek-V4.1-Flash
+
+# 依赖
+node_modules/
+package-lock.json
+
+# 环境变量（数据库凭据）
+.env
+*.env
+
+# 数据库文件
+backend/data/*.db
+backend/data/*.db-journal
+backend/data/*.sqlite
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
