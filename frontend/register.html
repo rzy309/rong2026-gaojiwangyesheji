@@ -1,0 +1,127 @@
+<!--
+  姓名：荣子祎 | 学号：24001010309 | 时间：2026-12-03 | 大模型：DeepSeek-V4.1-Flash
+  页面：注册（用户名、昵称、手机号、密码与确认密码校验）
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>注册 | 博客静态网页元素实现</title>
+  <link rel="stylesheet" href="css/rong_common.css">
+  <link rel="stylesheet" href="css/rong_auth.css">
+</head>
+<body>
+  <canvas id="rongCanvas" class="rong_canvas"></canvas>
+
+  <header class="rong_header">
+    <div class="rong_header_inner">
+      <a class="rong_brand" href="index.html" aria-label="返回首页">
+        <img src="fonts/rong_icon_blogger3.svg" alt="博客图标">
+        <span class="rong_brand_text">荣子祎的博客</span>
+      </a>
+      <nav class="rong_header_nav" aria-label="主导航">
+        <a href="index.html">首页</a>
+        <a href="list.html">文章列表</a>
+        <a href="search.html">搜索</a>
+        <a href="about.html">关于</a>
+        <a href="profile.html">我的</a>
+      </nav>
+      <div class="rong_header_actions">
+        <div class="rong_header_auth" id="rongHeaderAuth"></div>
+        <button class="rong_icon_btn" id="rongThemeBtn" type="button" title="切换主题" aria-label="切换主题">
+          <img src="fonts/rong_icon_boke_yuan.svg" alt="主题切换">
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="rong_shell">
+    <div class="rong_auth_layout">
+      <section class="rong_auth_intro rong_panel">
+        <img class="rong_auth_cover" src="images/rong_blog_writing.jpg" alt="写作与创作">
+        <h2 class="rong_auth_intro_title">创建你的<br>博客账号</h2>
+        <p class="rong_auth_intro_desc">注册后即可登录博客，管理本地收藏、切换主题，并从「我的」页面进入后台管理端。</p>
+        <div class="rong_auth_points">
+          <div class="rong_auth_point"><img src="fonts/rong_icon_boke_dingyue.svg" alt="">用户名 3-20 位字母、数字或下划线</div>
+          <div class="rong_auth_point"><img src="fonts/rong_icon_boke_news.svg" alt="">手机号需为 11 位中国大陆号码</div>
+          <div class="rong_auth_point"><img src="fonts/rong_icon_xie_boke.svg" alt="">密码长度 6-20 位，注册后即可登录</div>
+        </div>
+      </section>
+
+      <section class="rong_auth_card rong_panel">
+        <h1 class="rong_auth_title">注册账号</h1>
+        <p class="rong_auth_subtitle">请完整填写以下信息，带 * 的项目为必填项。</p>
+
+        <form class="rong_form" id="rongRegisterForm" autocomplete="off" novalidate>
+          <label class="rong_field">
+            <span class="rong_field_label">用户名 *</span>
+            <input class="rong_input" id="rongRegUsername" name="rong_username" type="text" maxlength="20" placeholder="3-20 位字母、数字或下划线">
+            <span class="rong_field_error" id="rongRegUsernameErr"></span>
+          </label>
+
+          <label class="rong_field">
+            <span class="rong_field_label">昵称 *</span>
+            <input class="rong_input" id="rongRegNickname" name="rong_nickname" type="text" maxlength="20" placeholder="展示在页面上的名字">
+            <span class="rong_field_error" id="rongRegNicknameErr"></span>
+          </label>
+
+          <label class="rong_field">
+            <span class="rong_field_label">手机号 *</span>
+            <input class="rong_input" id="rongRegPhone" name="rong_phone" type="tel" maxlength="11" placeholder="11 位手机号">
+            <span class="rong_field_error" id="rongRegPhoneErr"></span>
+          </label>
+
+          <label class="rong_field">
+            <span class="rong_field_label">密码 *</span>
+            <input class="rong_input" id="rongRegPassword" name="rong_password" type="password" maxlength="20" placeholder="6-20 位密码">
+            <span class="rong_field_error" id="rongRegPasswordErr"></span>
+          </label>
+
+          <label class="rong_field">
+            <span class="rong_field_label">确认密码 *</span>
+            <input class="rong_input" id="rongRegConfirm" name="rong_confirm" type="password" maxlength="20" placeholder="再次输入密码">
+            <span class="rong_field_error" id="rongRegConfirmErr"></span>
+          </label>
+
+          <div class="rong_form_msg" id="rongRegMsg" role="status">填写完成后点击「注册」。</div>
+
+          <button class="rong_btn rong_auth_submit" id="rongRegSubmit" type="submit">注册</button>
+        </form>
+
+        <div class="rong_auth_foot">
+          <span>已有账号？<a href="login.html">立即登录</a></span>
+          <a href="index.html">返回首页</a>
+        </div>
+      </section>
+    </div>
+
+    <footer class="rong_footer">
+      <div class="rong_footer_top">
+        <div>
+          <div class="rong_footer_brand"><img src="fonts/rong_icon_blogger3.svg" alt="博客图标">荣子祎的博客</div>
+          <div>24001010309 荣子祎 · 博客静态网页元素实现</div>
+        </div>
+        <div class="rong_footer_links">
+          <a href="index.html">首页</a>
+          <a href="list.html">文章列表</a>
+          <a href="search.html">搜索</a>
+          <a href="about.html">关于</a>
+          <a href="profile.html">我的</a>
+          <a href="login.html">登录</a>
+          <a href="database.html">数据库连接</a>
+          <a href="admin/index.html">后台管理</a>
+        </div>
+      </div>
+      <div class="rong_footer_bottom">
+        <span>© <span data-rong-year>2026</span> 荣子祎 · 博客静态网页元素实现</span>
+        <span>学号 24001010309</span>
+      </div>
+    </footer>
+  </main>
+
+  <script src="js/rong_canvas.js"></script>
+  <script src="js/rong_common.js"></script>
+  <script src="js/rong_register.js"></script>
+</body>
+</html>

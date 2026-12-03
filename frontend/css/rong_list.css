@@ -1,0 +1,267 @@
+/* 姓名：荣子祎 | 学号：24001010309 | 时间：2026-12-03 | 大模型：DeepSeek-V4.1-Flash */
+/* 文章列表页与搜索页样式 */
+
+.rong_page_head {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 24px;
+  padding: 30px 34px;
+  opacity: 0;
+  transform: translateY(16px);
+  animation: rongFadeUp 0.7s ease forwards;
+}
+
+.rong_page_head::after {
+  content: "";
+  position: absolute;
+  top: -70px;
+  right: -30px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(124, 140, 248, 0.2), transparent 68%);
+  pointer-events: none;
+}
+
+.rong_page_title {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  background: linear-gradient(100deg, var(--rong_text) 10%, #9fe8df 62%, #a7b2ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+body.rong_theme_light .rong_page_title {
+  background: linear-gradient(100deg, #14203a 10%, #12897f 62%, #4f5fd6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.rong_page_desc {
+  margin-top: 10px;
+  max-width: 700px;
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: var(--rong_text_soft);
+}
+
+.rong_breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: var(--rong_text_dim);
+}
+
+.rong_breadcrumb a {
+  transition: color 0.2s ease;
+}
+
+.rong_breadcrumb a:hover {
+  color: var(--rong_accent);
+}
+
+.rong_filter_panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding: 14px 18px;
+}
+
+.rong_cat_tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  max-width: 100%;
+  padding: 2px;
+  scrollbar-width: thin;
+}
+
+.rong_cat_tabs::-webkit-scrollbar {
+  height: 4px;
+}
+
+.rong_cat_tabs::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: var(--rong_line);
+}
+
+.rong_tab_btn {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  font-size: 12.5px;
+  letter-spacing: 0.5px;
+  color: var(--rong_text_soft);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  white-space: nowrap;
+}
+
+.rong_tab_btn:hover {
+  color: var(--rong_text);
+  background: var(--rong_surface_soft);
+}
+
+.rong_tab_btn.rong_is_active {
+  color: var(--rong_accent);
+  border-color: rgba(79, 209, 197, 0.4);
+  background: var(--rong_accent_soft);
+}
+
+.rong_tab_btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.rong_sort_tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--rong_line_soft);
+  background: var(--rong_surface_soft);
+}
+
+.rong_sort_btn {
+  padding: 6px 13px;
+  font-size: 12.5px;
+  color: var(--rong_text_soft);
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.rong_sort_btn:hover {
+  color: var(--rong_text);
+}
+
+.rong_sort_btn.rong_is_active {
+  color: #06121f;
+  font-weight: 700;
+  background: linear-gradient(100deg, var(--rong_accent), var(--rong_accent_2));
+}
+
+.rong_list_summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 0 3px;
+  font-size: 12.5px;
+  color: var(--rong_text_dim);
+  letter-spacing: 0.5px;
+}
+
+.rong_list_summary strong {
+  color: var(--rong_accent);
+  font-size: 15px;
+}
+
+/* 搜索页 */
+.rong_search_panel {
+  margin-bottom: 18px;
+  padding: 20px;
+}
+
+.rong_search_form {
+  display: flex;
+  gap: 10px;
+}
+
+.rong_search_form .rong_input {
+  flex: 1;
+  padding: 13px 16px;
+}
+
+.rong_search_hint {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--rong_text_dim);
+}
+
+.rong_history_panel {
+  margin-bottom: 18px;
+  padding: 16px 18px;
+}
+
+.rong_history_head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.rong_history_title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.rong_history_title img {
+  width: 16px;
+  height: 16px;
+}
+
+.rong_history_list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rong_history_chip {
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--rong_text_soft);
+  border: 1px solid var(--rong_line);
+  border-radius: 999px;
+  background: var(--rong_surface_soft);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.rong_history_chip:hover {
+  color: var(--rong_accent);
+  border-color: rgba(79, 209, 197, 0.45);
+  transform: translateY(-2px);
+}
+
+.rong_search_kw {
+  color: var(--rong_accent);
+  font-weight: 700;
+}
+
+.rong_search_empty {
+  padding: 60px 24px;
+}
+
+@media (max-width: 760px) {
+  .rong_page_head {
+    padding: 24px 22px;
+  }
+
+  .rong_filter_panel {
+    align-items: flex-start;
+  }
+
+  .rong_search_form {
+    flex-direction: column;
+  }
+}

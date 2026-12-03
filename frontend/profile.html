@@ -1,0 +1,217 @@
+<!--
+  姓名：荣子祎 | 学号：24001010309 | 时间：2026-12-03 | 大模型：DeepSeek-V4.1-Flash
+  页面：我的（用户信息、管理端入口、我的收藏、账号设置）
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的 | 博客静态网页元素实现</title>
+  <link rel="stylesheet" href="css/rong_common.css">
+  <link rel="stylesheet" href="css/rong_list.css">
+  <link rel="stylesheet" href="css/rong_profile.css">
+</head>
+<body>
+  <canvas id="rongCanvas" class="rong_canvas"></canvas>
+
+  <header class="rong_header">
+    <div class="rong_header_inner">
+      <a class="rong_brand" href="index.html" aria-label="返回首页">
+        <img src="fonts/rong_icon_blogger3.svg" alt="博客图标">
+        <span class="rong_brand_text">荣子祎的博客</span>
+      </a>
+      <nav class="rong_header_nav" aria-label="主导航">
+        <a href="index.html">首页</a>
+        <a href="list.html">文章列表</a>
+        <a href="search.html">搜索</a>
+        <a href="about.html">关于</a>
+        <a href="profile.html">我的</a>
+      </nav>
+      <div class="rong_header_actions">
+        <div class="rong_header_auth" id="rongHeaderAuth"></div>
+        <button class="rong_icon_btn" id="rongThemeBtn" type="button" title="切换主题" aria-label="切换主题">
+          <img src="fonts/rong_icon_boke_yuan.svg" alt="主题切换">
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="rong_shell">
+    <header class="rong_page_head rong_profile_head rong_panel">
+      <div class="rong_breadcrumb"><a href="index.html">首页</a><span>/</span><span>我的</span></div>
+      <h1 class="rong_page_title">我的主页</h1>
+      <p class="rong_page_desc">查看账号信息、管理本地收藏与主题设置，并从下方卡片进入管理端首页。</p>
+    </header>
+
+    <div class="rong_layout">
+      <div class="rong_main">
+        <section class="rong_panel rong_profile_card">
+          <img class="rong_profile_avatar" src="images/rong_blog_avatar.jpg" alt="用户头像">
+          <div class="rong_profile_info">
+            <div class="rong_profile_name">
+              <span id="rongProfileName">加载中……</span>
+              <span class="rong_role_badge" id="rongProfileRole">用户</span>
+            </div>
+            <div class="rong_profile_username" id="rongProfileUsername">@—</div>
+            <div class="rong_profile_grid">
+              <div class="rong_profile_grid_item">
+                <span class="rong_profile_grid_label">用户名</span>
+                <span class="rong_profile_grid_value" id="rongProfileAccount">—</span>
+              </div>
+              <div class="rong_profile_grid_item">
+                <span class="rong_profile_grid_label">手机号</span>
+                <span class="rong_profile_grid_value" id="rongProfilePhone">—</span>
+              </div>
+              <div class="rong_profile_grid_item">
+                <span class="rong_profile_grid_label">注册时间</span>
+                <span class="rong_profile_grid_value" id="rongProfileCreated">—</span>
+              </div>
+            </div>
+          </div>
+          <div class="rong_profile_actions">
+            <button class="rong_btn rong_btn_sm rong_btn_danger" id="rongProfileLogout" type="button">退出登录</button>
+            <a class="rong_btn rong_btn_sm rong_btn_ghost" href="index.html">返回首页</a>
+          </div>
+        </section>
+
+        <section class="rong_admin_card">
+          <div class="rong_admin_icon"><img src="fonts/rong_icon_boke_3.svg" alt="管理端图标"></div>
+          <div class="rong_admin_body">
+            <div class="rong_admin_title">管理端首页 <span>ADMIN</span></div>
+            <div class="rong_admin_addr">地址：<code>admin/index.html</code></div>
+            <div class="rong_admin_full">完整地址：<code>http://localhost:9309/admin/index.html</code></div>
+          </div>
+          <a class="rong_btn rong_admin_go" id="rongAdminEntry" href="admin/index.html">进入管理端</a>
+        </section>
+
+        <section class="rong_panel rong_settings rong_fav_section">
+          <div class="rong_section_head">
+            <h2 class="rong_section_title">我的收藏</h2>
+            <span class="rong_section_more" id="rongFavCount">共 0 篇</span>
+          </div>
+          <div class="rong_fav_list" id="rongFavList">
+            <div class="rong_empty">正在读取本地收藏……</div>
+          </div>
+        </section>
+
+        <section class="rong_panel rong_settings">
+          <div class="rong_section_head">
+            <h2 class="rong_section_title">账号设置</h2>
+            <span class="rong_section_more">仅保存在当前浏览器</span>
+          </div>
+          <div class="rong_setting_row">
+            <div>
+              <div class="rong_setting_label">主题外观</div>
+              <div class="rong_setting_desc">切换深色 / 浅色玻璃拟态主题，刷新后保持。</div>
+            </div>
+            <div class="rong_theme_choice" id="rongThemeChoice">
+              <button class="rong_theme_btn" type="button" data-rong-theme-set="dark">深色</button>
+              <button class="rong_theme_btn" type="button" data-rong-theme-set="light">浅色</button>
+            </div>
+          </div>
+          <div class="rong_setting_row">
+            <div>
+              <div class="rong_setting_label">搜索历史</div>
+              <div class="rong_setting_desc">搜索页保存的关键词记录，最多 10 条。</div>
+            </div>
+            <button class="rong_btn rong_btn_sm rong_btn_ghost" id="rongClearHistory" type="button">清空搜索历史</button>
+          </div>
+          <div class="rong_setting_row">
+            <div>
+              <div class="rong_setting_label">AI 写作草稿</div>
+              <div class="rong_setting_desc">AI 写作弹窗中「保存草稿」写入的本地记录。</div>
+            </div>
+            <button class="rong_btn rong_btn_sm rong_btn_ghost" id="rongClearDraft" type="button">清除 AI 草稿</button>
+          </div>
+        </section>
+      </div>
+
+      <aside class="rong_aside">
+        <div class="rong_author_card">
+          <img class="rong_author_avatar" src="images/rong_blog_avatar.jpg" alt="荣子祎头像">
+          <div class="rong_author_name" id="rongAsideName">已登录用户</div>
+          <div class="rong_author_role">24001010309 · 博客作者</div>
+          <p class="rong_author_desc">这里集中展示账号信息、收藏和本地设置，也可以从这里进入管理端。</p>
+          <div class="rong_author_actions">
+            <a class="rong_btn rong_btn_sm rong_btn_ghost" href="about.html">关于项目</a>
+          </div>
+        </div>
+
+        <div class="rong_aside_card">
+          <div class="rong_aside_head">
+            <img src="fonts/rong_icon_boke_dingyue.svg" alt="统计">
+            <h3 class="rong_aside_title">本地数据</h3>
+          </div>
+          <div class="rong_profile_aside_stats">
+            <div class="rong_stat_item">
+              <div class="rong_stat_value" id="rongPfFavCount">0</div>
+              <div class="rong_stat_label">收藏文章</div>
+            </div>
+            <div class="rong_stat_item">
+              <div class="rong_stat_value" id="rongPfHistoryCount">0</div>
+              <div class="rong_stat_label">搜索记录</div>
+            </div>
+            <div class="rong_stat_item">
+              <div class="rong_stat_value" id="rongPfDraft">无</div>
+              <div class="rong_stat_label">AI 草稿</div>
+            </div>
+            <div class="rong_stat_item">
+              <div class="rong_stat_value" id="rongPfTheme">深</div>
+              <div class="rong_stat_label">当前主题</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rong_aside_card">
+          <div class="rong_aside_head">
+            <img src="fonts/rong_icon_boke_news.svg" alt="快捷入口">
+            <h3 class="rong_aside_title">快捷入口</h3>
+          </div>
+          <div class="rong_profile_quick">
+            <a href="index.html">首页 <span>→</span></a>
+            <a href="list.html">文章列表 <span>→</span></a>
+            <a href="search.html">搜索文章 <span>→</span></a>
+            <a href="database.html">数据库连接 <span>→</span></a>
+            <a href="admin/index.html">管理端首页 <span>→</span></a>
+          </div>
+        </div>
+
+        <div class="rong_ai_entry">
+          <div class="rong_ai_entry_title"><img src="fonts/rong_icon_xie_boke.svg" alt="AI 写作">AI 写作助手</div>
+          <p class="rong_ai_entry_text">生成、润色、摘要、续写，草稿可保存在本地。</p>
+          <button class="rong_btn rong_btn_sm" type="button" data-rong-ai-open>打开写作助手</button>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="rong_footer">
+      <div class="rong_footer_top">
+        <div>
+          <div class="rong_footer_brand"><img src="fonts/rong_icon_blogger3.svg" alt="博客图标">荣子祎的博客</div>
+          <div>24001010309 荣子祎 · 博客静态网页元素实现</div>
+        </div>
+        <div class="rong_footer_links">
+          <a href="index.html">首页</a>
+          <a href="list.html">文章列表</a>
+          <a href="search.html">搜索</a>
+          <a href="about.html">关于</a>
+          <a href="profile.html">我的</a>
+          <a href="login.html">登录</a>
+          <a href="database.html">数据库连接</a>
+          <a href="admin/index.html">后台管理</a>
+        </div>
+      </div>
+      <div class="rong_footer_bottom">
+        <span>© <span data-rong-year>2026</span> 荣子祎 · 博客静态网页元素实现</span>
+        <span>学号 24001010309</span>
+      </div>
+    </footer>
+  </main>
+
+  <script src="js/rong_canvas.js"></script>
+  <script src="js/rong_common.js"></script>
+  <script src="js/rong_ai.js"></script>
+  <script src="js/rong_profile.js"></script>
+</body>
+</html>

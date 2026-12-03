@@ -1,0 +1,188 @@
+/* 姓名：荣子祎 | 学号：24001010309 | 时间：2026-12-03 | 大模型：DeepSeek-V4.1-Flash */
+/* 登录 / 注册页样式 */
+
+.rong_auth_layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 430px;
+  align-items: stretch;
+  gap: 26px;
+  min-height: 560px;
+}
+
+.rong_auth_intro {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 32px;
+  opacity: 0;
+  transform: translateY(16px);
+  animation: rongFadeUp 0.7s ease forwards;
+}
+
+.rong_auth_intro::after {
+  content: "";
+  position: absolute;
+  right: -70px;
+  bottom: -90px;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(79, 209, 197, 0.18), transparent 68%);
+  pointer-events: none;
+}
+
+.rong_auth_cover {
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 1px solid var(--rong_line_soft);
+}
+
+.rong_auth_intro_title {
+  margin-top: 22px;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  line-height: 1.35;
+  background: linear-gradient(100deg, var(--rong_text) 10%, #9fe8df 60%, #a7b2ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+body.rong_theme_light .rong_auth_intro_title {
+  background: linear-gradient(100deg, #14203a 10%, #12897f 60%, #4f5fd6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.rong_auth_intro_desc {
+  margin-top: 10px;
+  font-size: 13.5px;
+  line-height: 1.85;
+  color: var(--rong_text_soft);
+}
+
+.rong_auth_points {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.rong_auth_point {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--rong_text_soft);
+}
+
+.rong_auth_point img {
+  width: 17px;
+  height: 17px;
+}
+
+.rong_auth_card {
+  padding: 34px 32px 30px;
+  opacity: 0;
+  transform: translateY(16px);
+  animation: rongFadeUp 0.7s ease 0.1s forwards;
+}
+
+.rong_auth_title {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.rong_auth_subtitle {
+  margin: 8px 0 22px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--rong_text_soft);
+}
+
+.rong_auth_tip {
+  margin-bottom: 18px;
+  padding: 11px 13px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--rong_text_soft);
+  border: 1px dashed rgba(79, 209, 197, 0.38);
+  border-radius: 10px;
+  background: var(--rong_accent_soft);
+}
+
+.rong_auth_tip code {
+  padding: 1px 6px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12.5px;
+  color: var(--rong_accent);
+  border-radius: 5px;
+  background: rgba(7, 13, 27, 0.24);
+}
+
+body.rong_theme_light .rong_auth_tip code {
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.rong_auth_foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rong_line_soft);
+  font-size: 12.5px;
+  color: var(--rong_text_soft);
+}
+
+.rong_auth_foot a {
+  color: var(--rong_accent);
+}
+
+.rong_auth_foot a:hover {
+  text-decoration: underline;
+}
+
+.rong_auth_submit {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.rong_auth_agree {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--rong_text_dim);
+}
+
+.rong_auth_agree input {
+  margin-top: 3px;
+  accent-color: var(--rong_accent);
+}
+
+@media (max-width: 960px) {
+  .rong_auth_layout {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .rong_auth_intro {
+    order: 2;
+  }
+}
+
+@media (max-width: 640px) {
+  .rong_auth_card,
+  .rong_auth_intro {
+    padding: 24px 20px;
+  }
+}

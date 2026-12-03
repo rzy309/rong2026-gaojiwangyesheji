@@ -1,0 +1,110 @@
+<!--
+  姓名：荣子祎 | 学号：24001010309 | 时间：2026-12-03 | 大模型：DeepSeek-V4.1-Flash
+  页面：登录（账号密码校验、登录态保存与 redirect 回跳）
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登录 | 博客静态网页元素实现</title>
+  <link rel="stylesheet" href="css/rong_common.css">
+  <link rel="stylesheet" href="css/rong_auth.css">
+</head>
+<body>
+  <canvas id="rongCanvas" class="rong_canvas"></canvas>
+
+  <header class="rong_header">
+    <div class="rong_header_inner">
+      <a class="rong_brand" href="index.html" aria-label="返回首页">
+        <img src="fonts/rong_icon_blogger3.svg" alt="博客图标">
+        <span class="rong_brand_text">荣子祎的博客</span>
+      </a>
+      <nav class="rong_header_nav" aria-label="主导航">
+        <a href="index.html">首页</a>
+        <a href="list.html">文章列表</a>
+        <a href="search.html">搜索</a>
+        <a href="about.html">关于</a>
+        <a href="profile.html">我的</a>
+      </nav>
+      <div class="rong_header_actions">
+        <div class="rong_header_auth" id="rongHeaderAuth"></div>
+        <button class="rong_icon_btn" id="rongThemeBtn" type="button" title="切换主题" aria-label="切换主题">
+          <img src="fonts/rong_icon_boke_yuan.svg" alt="主题切换">
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="rong_shell">
+    <div class="rong_auth_layout">
+      <section class="rong_auth_intro rong_panel">
+        <img class="rong_auth_cover" src="images/rong_blog_reading.jpg" alt="阅读与写作">
+        <h2 class="rong_auth_intro_title">欢迎回到<br>荣子祎的博客</h2>
+        <p class="rong_auth_intro_desc">登录后可以查看个人资料、管理本地收藏，并从「我的」页面进入后台管理端。</p>
+        <div class="rong_auth_points">
+          <div class="rong_auth_point"><img src="fonts/rong_icon_blogger3.svg" alt="">原生前端 · 深色玻璃拟态界面</div>
+          <div class="rong_auth_point"><img src="fonts/rong_icon_boke_dingyue.svg" alt="">本地收藏与主题设置自动保存</div>
+          <div class="rong_auth_point"><img src="fonts/rong_icon_xie_boke.svg" alt="">登录后可进入 AI 写作与管理端</div>
+        </div>
+      </section>
+
+      <section class="rong_auth_card rong_panel">
+        <h1 class="rong_auth_title">登录账号</h1>
+        <p class="rong_auth_subtitle">请输入用户名与密码，登录成功后将按 redirect 参数回跳。</p>
+        <div class="rong_auth_tip">测试账号：<code>admin</code> / <code>rong123456</code></div>
+
+        <form class="rong_form" id="rongLoginForm" autocomplete="off" novalidate>
+          <label class="rong_field">
+            <span class="rong_field_label">用户名</span>
+            <input class="rong_input" id="rongLoginUsername" name="rong_username" type="text" maxlength="30" placeholder="请输入用户名">
+            <span class="rong_field_error" id="rongLoginUsernameErr"></span>
+          </label>
+
+          <label class="rong_field">
+            <span class="rong_field_label">密码</span>
+            <input class="rong_input" id="rongLoginPassword" name="rong_password" type="password" maxlength="30" placeholder="请输入密码">
+            <span class="rong_field_error" id="rongLoginPasswordErr"></span>
+          </label>
+
+          <div class="rong_form_msg" id="rongLoginMsg" role="status">请输入账号信息后登录。</div>
+
+          <button class="rong_btn rong_auth_submit" id="rongLoginSubmit" type="submit">登录</button>
+        </form>
+
+        <div class="rong_auth_foot">
+          <span>还没有账号？<a href="register.html">立即注册</a></span>
+          <a href="index.html">返回首页</a>
+        </div>
+      </section>
+    </div>
+
+    <footer class="rong_footer">
+      <div class="rong_footer_top">
+        <div>
+          <div class="rong_footer_brand"><img src="fonts/rong_icon_blogger3.svg" alt="博客图标">荣子祎的博客</div>
+          <div>24001010309 荣子祎 · 博客静态网页元素实现</div>
+        </div>
+        <div class="rong_footer_links">
+          <a href="index.html">首页</a>
+          <a href="list.html">文章列表</a>
+          <a href="search.html">搜索</a>
+          <a href="about.html">关于</a>
+          <a href="profile.html">我的</a>
+          <a href="register.html">注册</a>
+          <a href="database.html">数据库连接</a>
+          <a href="admin/index.html">后台管理</a>
+        </div>
+      </div>
+      <div class="rong_footer_bottom">
+        <span>© <span data-rong-year>2026</span> 荣子祎 · 博客静态网页元素实现</span>
+        <span>学号 24001010309</span>
+      </div>
+    </footer>
+  </main>
+
+  <script src="js/rong_canvas.js"></script>
+  <script src="js/rong_common.js"></script>
+  <script src="js/rong_login.js"></script>
+</body>
+</html>

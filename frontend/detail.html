@@ -1,0 +1,176 @@
+<!--
+  姓名：荣子祎 | 学号：24001010309 | 时间：2026-12-03 | 大模型：DeepSeek-V4.1-Flash
+  页面：文章详情（正文、关键词、收藏、评论、TF-IDF 推荐阅读）
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>文章详情 | 博客静态网页元素实现</title>
+  <link rel="stylesheet" href="css/rong_common.css">
+  <link rel="stylesheet" href="css/rong_detail.css">
+  <link rel="stylesheet" href="css/rong_list.css">
+</head>
+<body>
+  <canvas id="rongCanvas" class="rong_canvas"></canvas>
+
+  <header class="rong_header">
+    <div class="rong_header_inner">
+      <a class="rong_brand" href="index.html" aria-label="返回首页">
+        <img src="fonts/rong_icon_blogger3.svg" alt="博客图标">
+        <span class="rong_brand_text">荣子祎的博客</span>
+      </a>
+      <nav class="rong_header_nav" aria-label="主导航">
+        <a href="index.html">首页</a>
+        <a href="list.html">文章列表</a>
+        <a href="search.html">搜索</a>
+        <a href="about.html">关于</a>
+        <a href="profile.html">我的</a>
+      </nav>
+      <div class="rong_header_actions">
+        <div class="rong_header_auth" id="rongHeaderAuth"></div>
+        <button class="rong_icon_btn" id="rongThemeBtn" type="button" title="切换主题" aria-label="切换主题">
+          <img src="fonts/rong_icon_boke_yuan.svg" alt="主题切换">
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="rong_shell">
+    <div class="rong_layout">
+      <div class="rong_main">
+        <article class="rong_panel rong_article" id="rongArticlePanel">
+          <div class="rong_loading" id="rongDetailLoading"><span class="rong_spinner"></span>文章加载中……</div>
+          <div id="rongDetailBody" hidden>
+            <div class="rong_article_breadcrumb">
+              <a href="index.html">首页</a><span>/</span>
+              <a href="list.html">文章列表</a><span>/</span>
+              <span id="rongDetailCat">文章</span>
+            </div>
+            <h1 class="rong_detail_title" id="rongDetailTitle">文章标题</h1>
+            <div class="rong_detail_meta">
+              <span>作者 <strong id="rongDetailAuthor">—</strong></span>
+              <span id="rongDetailDate">—</span>
+              <span>阅读 <strong id="rongDetailViews">0</strong></span>
+              <span>点赞 <strong id="rongDetailLikes">0</strong></span>
+            </div>
+            <div class="rong_detail_tags" id="rongDetailTags"></div>
+            <div class="rong_detail_keywords" id="rongDetailKeywords" hidden>
+              <span class="rong_detail_keywords_label">关键词</span>
+            </div>
+            <img class="rong_detail_cover" id="rongDetailCover" src="images/rong_blog_cover.jpg" alt="文章封面">
+            <div class="rong_detail_content" id="rongDetailContent"></div>
+            <div class="rong_detail_actions">
+              <button class="rong_fav_btn" id="rongFavBtn" type="button">☆ 收藏文章</button>
+              <a class="rong_btn rong_btn_sm rong_btn_ghost" href="list.html">← 返回文章列表</a>
+            </div>
+          </div>
+        </article>
+
+        <section class="rong_panel rong_comment_section" id="rongCommentSection" hidden>
+          <div class="rong_comment_head">
+            <h2 class="rong_comment_title"><img src="fonts/rong_icon_boke_yuan.svg" alt="评论">评论</h2>
+            <span class="rong_comment_count" id="rongCommentCount">共 0 条</span>
+          </div>
+          <div class="rong_comment_list" id="rongCommentList">
+            <div class="rong_loading"><span class="rong_spinner"></span>评论加载中……</div>
+          </div>
+
+          <form class="rong_comment_form rong_form" id="rongCommentForm" autocomplete="off">
+            <div class="rong_comment_form_grid">
+              <label class="rong_field">
+                <span class="rong_field_label">昵称</span>
+                <input class="rong_input" id="rongCommentNickname" type="text" maxlength="20" placeholder="请输入昵称">
+              </label>
+              <div class="rong_field">
+                <span class="rong_field_label">审核说明</span>
+                <div class="rong_form_msg">评论提交后进入待审核状态，审核通过后展示。</div>
+              </div>
+            </div>
+            <label class="rong_field">
+              <span class="rong_field_label">评论内容</span>
+              <textarea class="rong_textarea" id="rongCommentContent" rows="4" maxlength="500" placeholder="写下你的看法……"></textarea>
+            </label>
+            <div class="rong_comment_form_foot">
+              <span class="rong_comment_msg" id="rongCommentMsg">友好交流，理性评论。</span>
+              <button class="rong_btn rong_btn_sm" id="rongCommentSubmit" type="submit">提交评论</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="rong_section" id="rongRecommendSection" hidden>
+          <div class="rong_section_head">
+            <h2 class="rong_section_title">推荐阅读</h2>
+            <span class="rong_section_more">TF-IDF 余弦相似度 · 最多 3 篇</span>
+          </div>
+          <div class="rong_post_list rong_recommend_list" id="rongRecommendList"></div>
+        </section>
+      </div>
+
+      <aside class="rong_aside">
+        <div class="rong_author_card">
+          <img class="rong_author_avatar" src="images/rong_blog_avatar.jpg" alt="荣子祎头像">
+          <div class="rong_author_name">荣子祎</div>
+          <div class="rong_author_role">24001010309 · 博客作者</div>
+          <p class="rong_author_desc">记录原生前端练习与课程项目实践，欢迎在文章底部留下你的评论。</p>
+        </div>
+
+        <div class="rong_ai_entry">
+          <div class="rong_ai_entry_title"><img src="fonts/rong_icon_xie_boke.svg" alt="AI 写作">AI 写作助手</div>
+          <p class="rong_ai_entry_text">读到好内容也想写一篇？试试 AI 写作的四种模式。</p>
+          <button class="rong_btn rong_btn_sm" type="button" data-rong-ai-open>打开写作助手</button>
+        </div>
+
+        <div class="rong_aside_card">
+          <div class="rong_aside_head">
+            <img src="fonts/rong_icon_boke_3.svg" alt="分类">
+            <h3 class="rong_aside_title">文章分类</h3>
+          </div>
+          <div class="rong_aside_list" data-rong-aside-categories>
+            <p class="rong_footer_links">分类加载中……</p>
+          </div>
+        </div>
+
+        <div class="rong_aside_card">
+          <div class="rong_aside_head">
+            <img src="fonts/rong_icon_boke_news.svg" alt="标签">
+            <h3 class="rong_aside_title">热门标签</h3>
+          </div>
+          <div class="rong_tag_cloud" data-rong-aside-tags>
+            <span class="rong_tag">标签加载中……</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="rong_footer">
+      <div class="rong_footer_top">
+        <div>
+          <div class="rong_footer_brand"><img src="fonts/rong_icon_blogger3.svg" alt="博客图标">荣子祎的博客</div>
+          <div>24001010309 荣子祎 · 博客静态网页元素实现</div>
+        </div>
+        <div class="rong_footer_links">
+          <a href="index.html">首页</a>
+          <a href="list.html">文章列表</a>
+          <a href="search.html">搜索</a>
+          <a href="about.html">关于</a>
+          <a href="profile.html">我的</a>
+          <a href="database.html">数据库连接</a>
+          <a href="admin/index.html">后台管理</a>
+        </div>
+      </div>
+      <div class="rong_footer_bottom">
+        <span>© <span data-rong-year>2026</span> 荣子祎 · 博客静态网页元素实现</span>
+        <span>学号 24001010309</span>
+      </div>
+    </footer>
+  </main>
+
+  <script src="js/rong_canvas.js"></script>
+  <script src="js/rong_common.js"></script>
+  <script src="js/rong_tfidf.js"></script>
+  <script src="js/rong_ai.js"></script>
+  <script src="js/rong_detail.js"></script>
+</body>
+</html>

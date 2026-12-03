@@ -1,0 +1,362 @@
+/* 姓名：荣子祎 | 学号：24001010309 | 时间：2026-12-03 | 大模型：DeepSeek-V4.1-Flash */
+/* 「我的」页面样式：用户信息、管理端入口、收藏与本地设置 */
+
+.rong_profile_head {
+  margin-bottom: 22px;
+}
+
+.rong_profile_card {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  padding: 28px 30px;
+  opacity: 0;
+  transform: translateY(16px);
+  animation: rongFadeUp 0.7s ease forwards;
+}
+
+.rong_profile_avatar {
+  width: 104px;
+  height: 104px;
+  flex: 0 0 104px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(79, 209, 197, 0.55);
+  box-shadow: 0 0 0 7px rgba(79, 209, 197, 0.09);
+}
+
+.rong_profile_info {
+  flex: 1;
+  min-width: 0;
+}
+
+.rong_profile_name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.rong_role_badge {
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--rong_accent);
+  border: 1px solid rgba(79, 209, 197, 0.4);
+  border-radius: 999px;
+  background: var(--rong_accent_soft);
+}
+
+.rong_profile_username {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--rong_text_soft);
+  letter-spacing: 0.5px;
+}
+
+.rong_profile_grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.rong_profile_grid_item {
+  padding: 11px 13px;
+  border-radius: 11px;
+  border: 1px solid var(--rong_line_soft);
+  background: var(--rong_surface_soft);
+}
+
+.rong_profile_grid_label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--rong_text_dim);
+}
+
+.rong_profile_grid_value {
+  font-size: 13px;
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.rong_profile_actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  flex-shrink: 0;
+}
+
+/* 管理端卡片 */
+.rong_admin_card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 22px;
+  padding: 24px 26px;
+  border-radius: var(--rong_radius);
+  border: 1px solid rgba(124, 140, 248, 0.45);
+  background:
+    radial-gradient(circle at 92% 8%, rgba(124, 140, 248, 0.32), transparent 52%),
+    radial-gradient(circle at 6% 96%, rgba(79, 209, 197, 0.2), transparent 54%),
+    var(--rong_surface);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--rong_shadow);
+}
+
+.rong_admin_icon {
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  border: 1px solid rgba(79, 209, 197, 0.4);
+  background: var(--rong_accent_soft);
+  animation: rongBreath 4s ease-in-out infinite;
+}
+
+.rong_admin_icon img {
+  width: 30px;
+  height: 30px;
+}
+
+.rong_admin_body {
+  flex: 1;
+  min-width: 0;
+}
+
+.rong_admin_title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.rong_admin_title span {
+  padding: 3px 9px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #06121f;
+  border-radius: 999px;
+  background: linear-gradient(100deg, var(--rong_accent), var(--rong_accent_2));
+}
+
+.rong_admin_addr {
+  margin-top: 7px;
+  font-size: 12.5px;
+  color: var(--rong_text_soft);
+  word-break: break-all;
+}
+
+.rong_admin_addr code {
+  padding: 2px 7px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px;
+  color: var(--rong_accent);
+  border-radius: 6px;
+  background: rgba(7, 13, 20, 0.28);
+}
+
+body.rong_theme_light .rong_admin_addr code {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.rong_admin_full {
+  margin-top: 5px;
+  font-size: 12px;
+  color: var(--rong_text_dim);
+  word-break: break-all;
+}
+
+.rong_admin_go {
+  flex-shrink: 0;
+}
+
+/* 收藏 */
+.rong_fav_section {
+  margin-top: 24px;
+}
+
+.rong_fav_list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rong_fav_item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--rong_line);
+  background: var(--rong_surface);
+  transition: border-color 0.24s ease, transform 0.24s ease;
+}
+
+.rong_fav_item:hover {
+  transform: translateX(4px);
+  border-color: rgba(79, 209, 197, 0.45);
+}
+
+.rong_fav_cover {
+  width: 128px;
+  height: 80px;
+  flex: 0 0 128px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: rgba(124, 140, 248, 0.12);
+}
+
+.rong_fav_body {
+  flex: 1;
+  min-width: 0;
+}
+
+.rong_fav_title {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.rong_fav_title:hover {
+  color: var(--rong_accent);
+}
+
+.rong_fav_meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--rong_text_dim);
+}
+
+.rong_fav_actions {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+/* 设置 */
+.rong_settings {
+  margin-top: 24px;
+  padding: 24px 26px;
+}
+
+.rong_setting_row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rong_line_soft);
+}
+
+.rong_setting_row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.rong_setting_label {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.rong_setting_desc {
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--rong_text_dim);
+}
+
+.rong_theme_choice {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--rong_line_soft);
+  background: var(--rong_surface_soft);
+}
+
+.rong_theme_btn {
+  padding: 7px 14px;
+  font-size: 12px;
+  color: var(--rong_text_soft);
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.rong_theme_btn.rong_is_active {
+  color: #06121f;
+  font-weight: 700;
+  background: linear-gradient(100deg, var(--rong_accent), var(--rong_accent_2));
+}
+
+.rong_profile_aside_stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
+}
+
+.rong_profile_quick a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 2px;
+  font-size: 13px;
+  color: var(--rong_text_soft);
+  border-bottom: 1px dashed var(--rong_line_soft);
+  transition: color 0.2s ease;
+}
+
+.rong_profile_quick a:last-child {
+  border-bottom: none;
+}
+
+.rong_profile_quick a:hover {
+  color: var(--rong_accent);
+}
+
+@media (max-width: 900px) {
+  .rong_profile_card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .rong_profile_grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rong_profile_actions {
+    flex-direction: row;
+  }
+
+  .rong_admin_card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

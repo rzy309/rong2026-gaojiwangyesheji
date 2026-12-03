@@ -1,0 +1,256 @@
+<!--
+  姓名：荣子祎 | 学号：24001010309 | 时间：2026-12-03 | 大模型：DeepSeek-V4.1-Flash
+  页面：关于项目（项目介绍、技术栈、参考原型、功能清单与联系方式）
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>关于项目 | 博客静态网页元素实现</title>
+  <link rel="stylesheet" href="css/rong_common.css">
+  <link rel="stylesheet" href="css/rong_list.css">
+  <link rel="stylesheet" href="css/rong_about.css">
+</head>
+<body>
+  <canvas id="rongCanvas" class="rong_canvas"></canvas>
+
+  <header class="rong_header">
+    <div class="rong_header_inner">
+      <a class="rong_brand" href="index.html" aria-label="返回首页">
+        <img src="fonts/rong_icon_blogger3.svg" alt="博客图标">
+        <span class="rong_brand_text">荣子祎的博客</span>
+      </a>
+      <nav class="rong_header_nav" aria-label="主导航">
+        <a href="index.html">首页</a>
+        <a href="list.html">文章列表</a>
+        <a href="search.html">搜索</a>
+        <a href="about.html">关于</a>
+        <a href="profile.html">我的</a>
+      </nav>
+      <div class="rong_header_actions">
+        <div class="rong_header_auth" id="rongHeaderAuth"></div>
+        <button class="rong_icon_btn" id="rongThemeBtn" type="button" title="切换主题" aria-label="切换主题">
+          <img src="fonts/rong_icon_boke_yuan.svg" alt="主题切换">
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="rong_shell">
+    <header class="rong_page_head rong_panel">
+      <div class="rong_breadcrumb"><a href="index.html">首页</a><span>/</span><span>关于项目</span></div>
+      <h1 class="rong_page_title">关于项目</h1>
+      <p class="rong_page_desc">「博客静态网页元素实现」课程项目说明：技术栈、参考原型、功能清单与联系方式。</p>
+    </header>
+
+    <div class="rong_layout">
+      <div class="rong_main">
+        <section class="rong_panel rong_about_intro">
+          <div class="rong_about_intro_main">
+            <h2 class="rong_about_title">项目介绍</h2>
+            <p class="rong_about_text">
+              这是一个以博客站点为原型的课程项目，使用原生 HTML、CSS、JavaScript 还原博客中的常见页面元素，
+              包括顶部导航、推荐轮播、分类入口、文章卡片、侧边栏作者名片、搜索结果、评论区和页脚。
+            </p>
+            <p class="rong_about_text">
+              项目后端使用 Node.js + Express，数据存储在 SQLite 中，接口统一以 <code>/api/rong</code> 为前缀；
+              前端通过 Fetch 调用接口，并借助 Canvas 粒子背景、玻璃拟态卡片与 CSS 动画形成统一的视觉风格。
+            </p>
+            <div class="rong_about_pills">
+              <span class="rong_about_pill"><img src="fonts/rong_icon_blogger3.svg" alt="">姓名：荣子祎</span>
+              <span class="rong_about_pill"><img src="fonts/rong_icon_boke_dingyue.svg" alt="">学号：24001010309</span>
+              <span class="rong_about_pill"><img src="fonts/rong_icon_boke_news.svg" alt="">项目类别：模仿</span>
+            </div>
+          </div>
+          <img class="rong_about_intro_img" src="images/rong_blog_writing.jpg" alt="写作与创作">
+        </section>
+
+        <section class="rong_panel rong_about_section">
+          <div class="rong_about_section_head">
+            <img src="fonts/rong_icon_boke_3.svg" alt="技术栈">
+            <h2 class="rong_about_section_title">技术栈</h2>
+          </div>
+          <div class="rong_tech_grid">
+            <div class="rong_tech_card">
+              <div class="rong_tech_name"><img src="fonts/rong_icon_boke_3.svg" alt="">原生三件套</div>
+              <p class="rong_tech_desc">HTML + CSS + JavaScript，不使用 Vue / React / jQuery，也不引入任何 CDN 资源。</p>
+            </div>
+            <div class="rong_tech_card">
+              <div class="rong_tech_name"><img src="fonts/rong_icon_boke_news.svg" alt="">Express</div>
+              <p class="rong_tech_desc">Node.js + Express 提供 RESTful 接口，托管 frontend 静态资源，端口 9309。</p>
+            </div>
+            <div class="rong_tech_card">
+              <div class="rong_tech_name"><img src="fonts/rong_icon_boke_dingyue.svg" alt="">SQLite</div>
+              <p class="rong_tech_desc">文章、分类、评论与用户数据存储在本地 SQLite 数据库中。</p>
+            </div>
+            <div class="rong_tech_card">
+              <div class="rong_tech_name"><img src="fonts/rong_icon_boke_yuan_2.svg" alt="">ECharts</div>
+              <p class="rong_tech_desc">本地 echarts.min.js，用于数据可视化页面（不通过 CDN 引入）。</p>
+            </div>
+            <div class="rong_tech_card">
+              <div class="rong_tech_name"><img src="fonts/rong_icon_xie_boke.svg" alt="">大模型 API</div>
+              <p class="rong_tech_desc">AI 写作服务由后端转发大模型请求，密钥只保存在后端环境变量中。</p>
+            </div>
+            <div class="rong_tech_card">
+              <div class="rong_tech_name"><img src="fonts/rong_icon_blogger3.svg" alt="">Canvas</div>
+              <p class="rong_tech_desc">全站公共粒子画布，使用 requestAnimationFrame 实现轻量背景动画。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="rong_panel rong_about_section">
+          <div class="rong_about_section_head">
+            <img src="fonts/rong_icon_boke_yuan.svg" alt="参考原型">
+            <h2 class="rong_about_section_title">参考原型说明</h2>
+          </div>
+          <div class="rong_about_prototype">
+            <img src="images/rong_blog_reading.jpg" alt="参考原型阅读页">
+            <p class="rong_about_prototype_text">
+              页面布局参考常见的个人技术博客：顶部固定导航、左侧主内容区（约 900px）与右侧栏（约 280px）组合，
+              文章列表采用「封面 + 标题 + 摘要 + 标签 + 数据」的横向卡片；
+              详情页使用大标题、元信息、正文与评论区结构。整体视觉改为深色玻璃拟态，
+              强调色为青绿色 <code>#4fd1c5</code> 与紫色 <code>#7c8cf8</code>。
+            </p>
+          </div>
+        </section>
+
+        <section class="rong_panel rong_about_section">
+          <div class="rong_about_section_head">
+            <img src="fonts/rong_icon_boke_news.svg" alt="功能清单">
+            <h2 class="rong_about_section_title">功能清单</h2>
+          </div>
+          <div class="rong_feature_list">
+            <div class="rong_feature_item">首页推荐轮播：自动播放、左右箭头、指示点与悬停暂停</div>
+            <div class="rong_feature_item">分类入口与文章卡片流：接口分页、封面、标签与阅读量</div>
+            <div class="rong_feature_item">文章列表：分类 tab 筛选、最新 / 最热排序</div>
+            <div class="rong_feature_item">搜索结果：关键词高亮、搜索历史（最多 10 条）</div>
+            <div class="rong_feature_item">文章详情：正文分段渲染、关键词标签与收藏</div>
+            <div class="rong_feature_item">评论：列表加载与表单提交，提交后待审核</div>
+            <div class="rong_feature_item">TF-IDF 推荐阅读：余弦相似度 + 同分类 / 最新降级</div>
+            <div class="rong_feature_item">登录注册：表单校验、登录态保存与 redirect 回跳</div>
+            <div class="rong_feature_item">我的页面：用户信息、收藏管理、主题设置与管理端入口</div>
+            <div class="rong_feature_item">AI 写作弹窗：生成 / 润色 / 摘要 / 续写与本地草稿</div>
+            <div class="rong_feature_item">公共效果：Canvas 粒子、返回顶部、Toast、明暗主题</div>
+            <div class="rong_feature_item">数据驱动：页面导航来自 /api/rong/page/list 接口</div>
+          </div>
+          <a class="rong_about_db_link" href="database.html">
+            <img src="fonts/rong_icon_boke_dingyue.svg" alt="">
+            前往数据库连接页 database.html
+          </a>
+        </section>
+
+        <section class="rong_panel rong_about_section">
+          <div class="rong_about_section_head">
+            <img src="fonts/rong_icon_blogger3.svg" alt="联系方式">
+            <h2 class="rong_about_section_title">联系方式</h2>
+          </div>
+          <div class="rong_contact_grid">
+            <div class="rong_contact_item">
+              <span class="rong_contact_label">姓名</span>
+              <span class="rong_contact_value">荣子祎</span>
+            </div>
+            <div class="rong_contact_item">
+              <span class="rong_contact_label">学号</span>
+              <span class="rong_contact_value">24001010309</span>
+            </div>
+            <div class="rong_contact_item">
+              <span class="rong_contact_label">邮箱</span>
+              <span class="rong_contact_value"><a href="mailto:24001010309@qq.com">24001010309@qq.com</a></span>
+            </div>
+            <div class="rong_contact_item">
+              <span class="rong_contact_label">项目地址</span>
+              <span class="rong_contact_value">http://localhost:9309</span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="rong_aside">
+        <div class="rong_author_card">
+          <img class="rong_author_avatar" src="images/rong_blog_avatar.jpg" alt="荣子祎头像">
+          <div class="rong_author_name">荣子祎</div>
+          <div class="rong_author_role">24001010309 · 博客作者</div>
+          <p class="rong_author_desc">课程项目「博客静态网页元素实现」的作者，负责前端页面与交互实现。</p>
+          <div class="rong_author_actions">
+            <a class="rong_btn rong_btn_sm rong_btn_ghost" href="list.html">浏览文章</a>
+          </div>
+        </div>
+
+        <div class="rong_aside_card">
+          <div class="rong_aside_head">
+            <img src="fonts/rong_icon_boke_dingyue.svg" alt="项目信息">
+            <h3 class="rong_aside_title">项目信息</h3>
+          </div>
+          <div class="rong_stat_grid">
+            <div class="rong_stat_item">
+              <div class="rong_stat_value">8</div>
+              <div class="rong_stat_label">前台页面</div>
+            </div>
+            <div class="rong_stat_item">
+              <div class="rong_stat_value">9309</div>
+              <div class="rong_stat_label">服务端口</div>
+            </div>
+            <div class="rong_stat_item">
+              <div class="rong_stat_value">900</div>
+              <div class="rong_stat_label">主内容宽度</div>
+            </div>
+            <div class="rong_stat_item">
+              <div class="rong_stat_value">280</div>
+              <div class="rong_stat_label">右侧栏宽度</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rong_aside_card">
+          <div class="rong_aside_head">
+            <img src="fonts/rong_icon_boke_news.svg" alt="快捷入口">
+            <h3 class="rong_aside_title">快捷入口</h3>
+          </div>
+          <div class="rong_profile_quick">
+            <a href="index.html">首页 <span>→</span></a>
+            <a href="list.html">文章列表 <span>→</span></a>
+            <a href="search.html">搜索文章 <span>→</span></a>
+            <a href="database.html">数据库连接 <span>→</span></a>
+            <a href="admin/index.html">管理端首页 <span>→</span></a>
+          </div>
+        </div>
+
+        <div class="rong_ai_entry">
+          <div class="rong_ai_entry_title"><img src="fonts/rong_icon_xie_boke.svg" alt="AI 写作">AI 写作助手</div>
+          <p class="rong_ai_entry_text">项目内置四种 AI 写作模式，欢迎体验生成草稿与润色功能。</p>
+          <button class="rong_btn rong_btn_sm" type="button" data-rong-ai-open>打开写作助手</button>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="rong_footer">
+      <div class="rong_footer_top">
+        <div>
+          <div class="rong_footer_brand"><img src="fonts/rong_icon_blogger3.svg" alt="博客图标">荣子祎的博客</div>
+          <div>24001010309 荣子祎 · 博客静态网页元素实现</div>
+        </div>
+        <div class="rong_footer_links">
+          <a href="index.html">首页</a>
+          <a href="list.html">文章列表</a>
+          <a href="search.html">搜索</a>
+          <a href="about.html">关于</a>
+          <a href="profile.html">我的</a>
+          <a href="login.html">登录</a>
+          <a href="register.html">注册</a>
+          <a href="database.html">数据库连接</a>
+          <a href="admin/index.html">后台管理</a>
+        </div>
+      </div>
+      <div class="rong_footer_bottom">
+        <span>© <span data-rong-year>2026</span> 荣子祎 · 博客静态网页元素实现</span>
+        <span>学号 24001010309</span>
+      </div>
+    </footer>
+  </main>
+
+  <script src="js/rong_canvas.js"></script>
+  <script src="js/rong_common.js"></script>
+  <script src="js/rong_ai.js"></script>
+</body>
+</html>

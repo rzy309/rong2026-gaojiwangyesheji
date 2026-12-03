@@ -1,0 +1,141 @@
+<!--
+  姓名：荣子祎 | 学号：24001010309 | 时间：2026-12-03 | 大模型：DeepSeek-V4.1-Flash
+  页面：搜索（关键词搜索、搜索历史、结果高亮与分页）
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>搜索 | 博客静态网页元素实现</title>
+  <link rel="stylesheet" href="css/rong_common.css">
+  <link rel="stylesheet" href="css/rong_list.css">
+</head>
+<body>
+  <canvas id="rongCanvas" class="rong_canvas"></canvas>
+
+  <header class="rong_header">
+    <div class="rong_header_inner">
+      <a class="rong_brand" href="index.html" aria-label="返回首页">
+        <img src="fonts/rong_icon_blogger3.svg" alt="博客图标">
+        <span class="rong_brand_text">荣子祎的博客</span>
+      </a>
+      <nav class="rong_header_nav" aria-label="主导航">
+        <a href="index.html">首页</a>
+        <a href="list.html">文章列表</a>
+        <a href="search.html">搜索</a>
+        <a href="about.html">关于</a>
+        <a href="profile.html">我的</a>
+      </nav>
+      <div class="rong_header_actions">
+        <div class="rong_header_auth" id="rongHeaderAuth"></div>
+        <button class="rong_icon_btn" id="rongThemeBtn" type="button" title="切换主题" aria-label="切换主题">
+          <img src="fonts/rong_icon_boke_yuan.svg" alt="主题切换">
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="rong_shell">
+    <header class="rong_page_head rong_panel">
+      <div class="rong_breadcrumb"><a href="index.html">首页</a><span>/</span><span>搜索</span></div>
+      <h1 class="rong_page_title">搜索文章</h1>
+      <p class="rong_page_desc">输入标题、摘要或标签中的关键词，搜索接口会返回匹配的文章，并在结果中高亮关键词。</p>
+    </header>
+
+    <div class="rong_layout">
+      <div class="rong_main">
+        <div class="rong_panel rong_search_panel">
+          <form class="rong_search_form" id="rongSearchForm" autocomplete="off">
+            <input class="rong_input" id="rongSearchInput" type="search" placeholder="输入关键词，例如：原生 JS、Canvas、SQLite" aria-label="搜索关键词">
+            <button class="rong_btn" type="submit">搜索</button>
+          </form>
+          <p class="rong_search_hint">按回车或点击搜索按钮开始检索，搜索历史保存在本地浏览器（最多 10 条）。</p>
+        </div>
+
+        <div class="rong_panel rong_history_panel">
+          <div class="rong_history_head">
+            <div class="rong_history_title"><img src="fonts/rong_icon_boke_news.svg" alt="历史">搜索历史</div>
+            <button class="rong_link" type="button" id="rongHistoryClear">清空历史</button>
+          </div>
+          <div class="rong_history_list" id="rongHistoryList">
+            <span class="rong_search_hint">暂无搜索历史</span>
+          </div>
+        </div>
+
+        <div class="rong_list_summary">
+          <span id="rongSearchSummary">输入关键词开始搜索</span>
+          <span>每页 6 条</span>
+        </div>
+
+        <div class="rong_post_list" id="rongSearchResults">
+          <div class="rong_empty"><strong>等待搜索</strong>输入关键词后，匹配的文章会显示在这里。</div>
+        </div>
+        <div id="rongSearchPagination"></div>
+      </div>
+
+      <aside class="rong_aside">
+        <div class="rong_author_card">
+          <img class="rong_author_avatar" src="images/rong_blog_avatar.jpg" alt="荣子祎头像">
+          <div class="rong_author_name">荣子祎</div>
+          <div class="rong_author_role">24001010309 · 博客作者</div>
+          <p class="rong_author_desc">喜欢用原生技术拆解博客页面元素，也记录搜索、分页等常见交互的实现过程。</p>
+        </div>
+
+        <div class="rong_ai_entry">
+          <div class="rong_ai_entry_title"><img src="fonts/rong_icon_xie_boke.svg" alt="AI 写作">AI 写作助手</div>
+          <p class="rong_ai_entry_text">搜索结果不满意？让 AI 帮你生成一篇新的草稿。</p>
+          <button class="rong_btn rong_btn_sm" type="button" data-rong-ai-open>打开写作助手</button>
+        </div>
+
+        <div class="rong_aside_card">
+          <div class="rong_aside_head">
+            <img src="fonts/rong_icon_boke_3.svg" alt="分类">
+            <h3 class="rong_aside_title">文章分类</h3>
+          </div>
+          <div class="rong_aside_list" data-rong-aside-categories>
+            <p class="rong_footer_links">分类加载中……</p>
+          </div>
+        </div>
+
+        <div class="rong_aside_card">
+          <div class="rong_aside_head">
+            <img src="fonts/rong_icon_boke_news.svg" alt="标签">
+            <h3 class="rong_aside_title">热门标签</h3>
+          </div>
+          <div class="rong_tag_cloud" data-rong-aside-tags>
+            <span class="rong_tag">标签加载中……</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="rong_footer">
+      <div class="rong_footer_top">
+        <div>
+          <div class="rong_footer_brand"><img src="fonts/rong_icon_blogger3.svg" alt="博客图标">荣子祎的博客</div>
+          <div>24001010309 荣子祎 · 博客静态网页元素实现</div>
+        </div>
+        <div class="rong_footer_links">
+          <a href="index.html">首页</a>
+          <a href="list.html">文章列表</a>
+          <a href="search.html">搜索</a>
+          <a href="about.html">关于</a>
+          <a href="profile.html">我的</a>
+          <a href="database.html">数据库连接</a>
+          <a href="admin/index.html">后台管理</a>
+        </div>
+      </div>
+      <div class="rong_footer_bottom">
+        <span>© <span data-rong-year>2026</span> 荣子祎 · 博客静态网页元素实现</span>
+        <span>学号 24001010309</span>
+      </div>
+    </footer>
+  </main>
+
+  <script src="js/rong_canvas.js"></script>
+  <script src="js/rong_common.js"></script>
+  <script src="js/rong_ai.js"></script>
+  <script src="js/rong_search.js"></script>
+</body>
+</html>
