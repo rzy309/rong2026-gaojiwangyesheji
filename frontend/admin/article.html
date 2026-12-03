@@ -1,0 +1,527 @@
+<!--
+  姓名：荣子祎 | 学号：24001010309 | 时间：2026-12-03 | 大模型：DeepSeek-V4.1-Flash
+  页面：后台文章管理（列表 / 搜索 / 筛选 / 分页 / 新增 / 编辑 / 删除）
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>文章管理 | 博客后台</title>
+  <link rel="stylesheet" href="css/rong_admin.css">
+</head>
+<body>
+  <div class="rong_admin_layout">
+    <aside class="rong_admin_sidebar" id="rongAdminSidebar"></aside>
+
+    <main class="rong_admin_main">
+      <header class="rong_admin_topbar">
+        <div>
+          <h1 class="rong_admin_page_title">文章管理</h1>
+          <p class="rong_admin_page_desc">维护博客文章内容、分类归属与发布状态</p>
+        </div>
+        <div class="rong_admin_topbar_right">
+          <button type="button" class="rong_btn rong_btn_ghost" id="rongArticleRefresh">刷新列表</button>
+        </div>
+      </header>
+
+      <section class="rong_admin_panel">
+        <div class="rong_admin_toolbar">
+          <div class="rong_toolbar_group">
+            <input type="text" class="rong_input rong_input_search" id="rongArticleKw" placeholder="搜索标题 / 摘要 / 作者">
+            <select class="rong_select" id="rongArticleCategoryFilter">
+              <option value="">全部分类</option>
+            </select>
+            <button type="button" class="rong_btn rong_btn_primary" id="rongArticleSearch">搜索</button>
+            <button type="button" class="rong_btn rong_btn_ghost" id="rongArticleReset">重置</button>
+          </div>
+          <div class="rong_toolbar_spacer"></div>
+          <button type="button" class="rong_btn rong_btn_primary" id="rongArticleCreate">+ 新增文章</button>
+        </div>
+
+        <div class="rong_table_wrap">
+          <table class="rong_table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>标题</th>
+                <th>分类</th>
+                <th>作者</th>
+                <th>阅读</th>
+                <th>状态</th>
+                <th>时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="rongArticleTbody">
+              <tr><td class="rong_table_empty" colspan="8">加载中……</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="rong_pagination" id="rongPagination"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="rong_modal" id="rongArticleModal">
+    <div class="rong_modal_box">
+      <div class="rong_modal_head">
+        <span class="rong_modal_title" id="rongArticleModalTitle">新增文章</span>
+        <button type="button" class="rong_modal_close" data-rong-close>×</button>
+      </div>
+      <form id="rongArticleForm" novalidate>
+        <div class="rong_modal_body">
+          <div class="rong_form_grid">
+            <input type="hidden" name="rong_id">
+
+            <div class="rong_form_item rong_form_item_full">
+              <label class="rong_form_label" for="rongArticleTitle">标题<span class="rong_required">*</span></label>
+              <input type="text" class="rong_input rong_input_block" id="rongArticleTitle" name="rong_title" maxlength="120" placeholder="请输入文章标题">
+            </div>
+
+            <div class="rong_form_item">
+              <label class="rong_form_label" for="rongArticleCategory">分类<span class="rong_required">*</span></label>
+              <select class="rong_select rong_select_block" id="rongArticleCategory" name="rong_category_id">
+                <option value="">请选择分类</option>
+              </select>
+            </div>
+
+            <div class="rong_form_item">
+              <label class="rong_form_label" for="rongArticleAuthor">作者<span class="rong_required">*</span></label>
+              <input type="text" class="rong_input rong_input_block" id="rongArticleAuthor" name="rong_author" maxlength="40" placeholder="请输入作者昵称">
+            </div>
+
+            <div class="rong_form_item">
+              <label class="rong_form_label" for="rongArticleCover">封面</label>
+              <select class="rong_select rong_select_block" id="rongArticleCover" name="rong_cover">
+                <option value="images/rong_blog_cover.jpg">默认封面</option>
+                <option value="images/rong_blog_tech.jpg">技术主题</option>
+                <option value="images/rong_blog_comment.jpg">评论主题</option>
+                <option value="images/rong_blog_reading.jpg">阅读主题</option>
+                <option value="images/rong_blog_writing.jpg">写作主题</option>
+                <option value="images/rong_blog_avatar.jpg">头像主题</option>
+              </select>
+              <img class="rong_cover_preview" id="rongArticleCoverPreview" alt="封面预览">
+            </div>
+
+            <div class="rong_form_item">
+              <label class="rong_form_label" for="rongArticleStatus">状态</label>
+              <select class="rong_select rong_select_block" id="rongArticleStatus" name="rong_status">
+                <option value="published">已发布</option>
+                <option value="draft">草稿</option>
+              </select>
+            </div>
+
+            <div class="rong_form_item rong_form_item_full">
+              <label class="rong_form_label" for="rongArticleTags">标签</label>
+              <input type="text" class="rong_input rong_input_block" id="rongArticleTags" name="rong_tags" maxlength="120" placeholder="多个标签用英文逗号分隔，例如：前端,Canvas,博客">
+            </div>
+
+            <div class="rong_form_item rong_form_item_full">
+              <label class="rong_form_label" for="rongArticleSummary">摘要</label>
+              <textarea class="rong_textarea" id="rongArticleSummary" name="rong_summary" rows="3" maxlength="300" placeholder="请输入文章摘要（选填）"></textarea>
+            </div>
+
+            <div class="rong_form_item rong_form_item_full">
+              <label class="rong_form_label" for="rongArticleContent">正文<span class="rong_required">*</span></label>
+              <textarea class="rong_textarea" id="rongArticleContent" name="rong_content" rows="9" placeholder="请输入文章正文内容"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="rong_modal_foot">
+          <button type="button" class="rong_btn rong_btn_ghost" data-rong-close>取消</button>
+          <button type="submit" class="rong_btn rong_btn_primary" id="rongArticleSave">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/rong_admin_common.js"></script>
+  <script>
+    'use strict';
+
+    (function rongArticlePage() {
+      const rongSize = 10;
+      let rongPage = 1;
+      let rongKw = '';
+      let rongCategoryId = '';
+      let rongEditingId = '';
+      let rongTitleMap = {};
+
+      const rongTbody = document.getElementById('rongArticleTbody');
+      const rongPagination = document.getElementById('rongPagination');
+      const rongKwInput = document.getElementById('rongArticleKw');
+      const rongCategoryFilter = document.getElementById('rongArticleCategoryFilter');
+      const rongForm = document.getElementById('rongArticleForm');
+      const rongModal = document.getElementById('rongArticleModal');
+      const rongModalTitle = document.getElementById('rongArticleModalTitle');
+      const rongCoverSelect = document.getElementById('rongArticleCover');
+      const rongCoverPreview = document.getElementById('rongArticleCoverPreview');
+      const rongSaveBtn = document.getElementById('rongArticleSave');
+
+      function rongFillCategorySelect(select) {
+        const rongCurrent = select.value;
+        select.innerHTML = '<option value="">请选择分类</option>';
+        rongCategoryFilter.innerHTML = '<option value="">全部分类</option>';
+        const rongList = rongFillCategorySelect.rongList || [];
+        rongList.forEach(function (rongItem) {
+          const rongOption = document.createElement('option');
+          rongOption.value = rongItem.rong_id;
+          rongOption.textContent = rongItem.rong_name;
+          select.appendChild(rongOption);
+
+          const rongFilterOption = document.createElement('option');
+          rongFilterOption.value = rongItem.rong_id;
+          rongFilterOption.textContent = rongItem.rong_name;
+          rongCategoryFilter.appendChild(rongFilterOption);
+        });
+        if (rongCurrent) {
+          select.value = rongCurrent;
+        }
+        if (rongCategoryId) {
+          rongCategoryFilter.value = rongCategoryId;
+        }
+      }
+
+      async function rongLoadCategories() {
+        try {
+          const rongJson = await rongAdminFetch('/api/rong/category/list?page=1&size=100');
+          if (rongJson.code !== 0 || !rongJson.data) {
+            throw new Error(rongJson.msg || '分类数据加载失败');
+          }
+          rongFillCategorySelect.rongList = rongJson.data.rong_list || [];
+          rongFillCategorySelect(document.getElementById('rongArticleCategory'));
+        } catch (rongErr) {
+          console.error('[rong_admin] 文章分类选项加载失败：', rongErr);
+          rongAdminToast('分类选项加载失败', 'error');
+        }
+      }
+
+      function rongRenderRows(list) {
+        rongTitleMap = {};
+        if (!list.length) {
+          rongTbody.innerHTML = '<tr><td class="rong_table_empty" colspan="8">暂无文章数据</td></tr>';
+          return;
+        }
+        rongTbody.innerHTML = list.map(function (rongItem) {
+          rongTitleMap[rongItem.rong_id] = rongItem.rong_title;
+          const rongCover = rongItem.rong_cover
+            ? '<img class="rong_cover_thumb" src="' + rongAdminEscape(rongAdminAssetUrl(rongItem.rong_cover)) + '" alt="封面">'
+            : '';
+          return '<tr>' +
+            '<td>' + rongAdminEscape(rongItem.rong_id) + '</td>' +
+            '<td><div class="rong_cell_title">' + rongCover +
+              '<span class="rong_cell_title_text">' + rongAdminEscape(rongItem.rong_title) + '</span></div></td>' +
+            '<td>' + rongAdminEscape(rongItem.rong_category_name || '-') + '</td>' +
+            '<td>' + rongAdminEscape(rongItem.rong_author || '-') + '</td>' +
+            '<td>' + rongAdminEscape(rongItem.rong_views === undefined ? 0 : rongItem.rong_views) + '</td>' +
+            '<td>' + rongAdminStatusBadge(rongItem.rong_status) + '</td>' +
+            '<td class="rong_text_muted">' + rongAdminDate(rongItem.rong_created_at) + '</td>' +
+            '<td><div class="rong_table_actions">' +
+              '<button type="button" class="rong_btn rong_btn_ghost rong_btn_sm" data-action="edit" data-id="' + rongAdminEscape(rongItem.rong_id) + '">编辑</button>' +
+              '<button type="button" class="rong_btn rong_btn_danger rong_btn_sm" data-action="delete" data-id="' + rongAdminEscape(rongItem.rong_id) + '">删除</button>' +
+            '</div></td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      async function rongLoadList() {
+        rongTbody.innerHTML = '<tr><td class="rong_table_empty" colspan="8">加载中……</td></tr>';
+        const rongParams = new URLSearchParams();
+        rongParams.set('page', String(rongPage));
+        rongParams.set('size', String(rongSize));
+        if (rongKw) {
+          rongParams.set('rong_kw', rongKw);
+        }
+        if (rongCategoryId) {
+          rongParams.set('rong_category_id', rongCategoryId);
+        }
+
+        try {
+          const rongJson = await rongAdminFetch('/api/rong/admin/article/list?' + rongParams.toString());
+          if (rongJson.code !== 0 || !rongJson.data) {
+            throw new Error(rongJson.msg || '文章列表加载失败');
+          }
+          const rongData = rongJson.data;
+          rongPage = Number(rongData.rong_page) || rongPage;
+          rongRenderRows(rongData.rong_list || []);
+          rongAdminPagination({
+            total: rongData.rong_total,
+            page: rongPage,
+            size: Number(rongData.rong_size) || rongSize,
+            container: rongPagination,
+            onChange: function (rongTargetPage) {
+              rongPage = rongTargetPage;
+              rongLoadList();
+            }
+          });
+        } catch (rongErr) {
+          console.error('[rong_admin] 文章列表加载失败：', rongErr);
+          rongTbody.innerHTML = '<tr><td class="rong_table_empty" colspan="8">文章列表加载失败：' + rongAdminEscape(rongErr.message) + '</td></tr>';
+          rongPagination.innerHTML = '';
+          rongAdminToast('文章列表加载失败', 'error');
+        }
+      }
+
+      function rongUpdateCoverPreview() {
+        const rongValue = rongCoverSelect.value;
+        if (rongValue) {
+          rongCoverPreview.src = rongAdminAssetUrl(rongValue);
+          rongCoverPreview.classList.add('rong_show');
+        } else {
+          rongCoverPreview.removeAttribute('src');
+          rongCoverPreview.classList.remove('rong_show');
+        }
+      }
+
+      function rongSyncCoverValue(value) {
+        const rongValue = value || '';
+        if (!rongValue) {
+          rongCoverSelect.value = '';
+          return;
+        }
+        const rongOptions = Array.prototype.slice.call(rongCoverSelect.options);
+        const rongMatched = rongOptions.filter(function (rongOption) {
+          return rongOption.value === rongValue;
+        })[0];
+        if (rongMatched) {
+          rongCoverSelect.value = rongValue;
+          return;
+        }
+        const rongBaseName = String(rongValue).split('/').pop();
+        const rongByName = rongOptions.filter(function (rongOption) {
+          return rongOption.value.split('/').pop() === rongBaseName;
+        })[0];
+        if (rongByName) {
+          rongCoverSelect.value = rongByName.value;
+          return;
+        }
+        const rongExtra = document.createElement('option');
+        rongExtra.value = rongValue;
+        rongExtra.textContent = rongValue;
+        rongCoverSelect.appendChild(rongExtra);
+        rongCoverSelect.value = rongValue;
+      }
+
+      function rongOpenCreate() {
+        rongEditingId = '';
+        rongAdminResetForm(rongForm);
+        const rongUser = rongAdminGetUser() || {};
+        document.getElementById('rongArticleAuthor').value = rongUser.rong_nickname || rongUser.rong_username || '';
+        document.getElementById('rongArticleStatus').value = 'published';
+        rongCoverSelect.value = 'images/rong_blog_cover.jpg';
+        rongModalTitle.textContent = '新增文章';
+        rongUpdateCoverPreview();
+        rongAdminOpenModal(rongModal);
+      }
+
+      async function rongOpenEdit(id) {
+        try {
+          const rongJson = await rongAdminFetch('/api/rong/admin/article/detail?id=' + encodeURIComponent(id));
+          if (rongJson.code !== 0 || !rongJson.data) {
+            throw new Error(rongJson.msg || '文章详情加载失败');
+          }
+          const rongItem = rongJson.data.rong_article || rongJson.data;
+          rongEditingId = rongItem.rong_id;
+          rongAdminFillForm(rongForm, rongItem);
+          rongSyncCoverValue(rongItem.rong_cover);
+          rongModalTitle.textContent = '编辑文章';
+          rongUpdateCoverPreview();
+          rongAdminOpenModal(rongModal);
+        } catch (rongErr) {
+          console.error('[rong_admin] 文章详情加载失败：', rongErr);
+          rongAdminToast('文章详情加载失败', 'error');
+        }
+      }
+
+      function rongClearFieldError(field) {
+        field.classList.remove('rong_input_invalid');
+        const rongItem = field.closest('.rong_form_item');
+        if (rongItem) {
+          const rongError = rongItem.querySelector('.rong_field_error');
+          if (rongError) {
+            rongError.textContent = '';
+          }
+        }
+      }
+
+      function rongSetFieldError(field, msg) {
+        field.classList.add('rong_input_invalid');
+        const rongItem = field.closest('.rong_form_item');
+        if (rongItem) {
+          let rongError = rongItem.querySelector('.rong_field_error');
+          if (!rongError) {
+            rongError = document.createElement('p');
+            rongError.className = 'rong_field_error';
+            rongItem.appendChild(rongError);
+          }
+          rongError.textContent = msg;
+        }
+      }
+
+      function rongValidateForm() {
+        const rongChecks = [
+          { id: 'rongArticleTitle', label: '标题' },
+          { id: 'rongArticleCategory', label: '分类' },
+          { id: 'rongArticleAuthor', label: '作者' },
+          { id: 'rongArticleContent', label: '正文' }
+        ];
+        let rongFirstError = '';
+        rongChecks.forEach(function (rongCheck) {
+          const rongField = document.getElementById(rongCheck.id);
+          const rongValue = String(rongField.value || '').trim();
+          if (!rongValue) {
+            rongSetFieldError(rongField, '请填写' + rongCheck.label);
+            if (!rongFirstError) {
+              rongFirstError = '请填写' + rongCheck.label;
+            }
+          } else {
+            rongClearFieldError(rongField);
+          }
+        });
+        return rongFirstError;
+      }
+
+      async function rongSaveArticle(rongEvent) {
+        rongEvent.preventDefault();
+        const rongErrorMsg = rongValidateForm();
+        if (rongErrorMsg) {
+          rongAdminToast(rongErrorMsg, 'error');
+          return;
+        }
+
+        const rongPayload = {
+          rong_title: document.getElementById('rongArticleTitle').value.trim(),
+          rong_summary: document.getElementById('rongArticleSummary').value.trim(),
+          rong_content: document.getElementById('rongArticleContent').value.trim(),
+          rong_cover: rongCoverSelect.value,
+          rong_category_id: Number(document.getElementById('rongArticleCategory').value),
+          rong_author: document.getElementById('rongArticleAuthor').value.trim(),
+          rong_tags: document.getElementById('rongArticleTags').value.trim(),
+          rong_status: document.getElementById('rongArticleStatus').value
+        };
+
+        let rongUrl = '/api/rong/admin/article/create';
+        if (rongEditingId) {
+          rongPayload.rong_id = rongEditingId;
+          rongUrl = '/api/rong/admin/article/update';
+        }
+
+        rongSaveBtn.disabled = true;
+        try {
+          const rongJson = await rongAdminFetch(rongUrl, { method: 'POST', body: rongPayload });
+          if (rongJson.code !== 0) {
+            throw new Error(rongJson.msg || '保存失败');
+          }
+          rongAdminToast(rongEditingId ? '文章修改成功' : '文章新增成功', 'success');
+          rongAdminCloseModal(rongModal);
+          rongLoadList();
+        } catch (rongErr) {
+          console.error('[rong_admin] 文章保存失败：', rongErr);
+          rongAdminToast(rongErr.message || '文章保存失败', 'error');
+        } finally {
+          rongSaveBtn.disabled = false;
+        }
+      }
+
+      async function rongDeleteArticle(id) {
+        const rongTitle = rongTitleMap[id] || '该文章';
+        const rongOk = await rongAdminConfirm('确定删除文章「' + rongTitle + '」吗？删除后不可恢复。');
+        if (!rongOk) {
+          return;
+        }
+        try {
+          const rongJson = await rongAdminFetch('/api/rong/admin/article/delete', {
+            method: 'POST',
+            body: { rong_id: id }
+          });
+          if (rongJson.code !== 0) {
+            throw new Error(rongJson.msg || '删除失败');
+          }
+          rongAdminToast('文章删除成功', 'success');
+          if (rongPage > 1) {
+            const rongRemain = Object.keys(rongTitleMap).length - 1;
+            if (rongRemain <= 0) {
+              rongPage -= 1;
+            }
+          }
+          rongLoadList();
+        } catch (rongErr) {
+          console.error('[rong_admin] 文章删除失败：', rongErr);
+          rongAdminToast(rongErr.message || '文章删除失败', 'error');
+        }
+      }
+
+      function rongBindEvents() {
+        document.getElementById('rongArticleSearch').addEventListener('click', function () {
+          rongKw = rongKwInput.value.trim();
+          rongCategoryId = rongCategoryFilter.value;
+          rongPage = 1;
+          rongLoadList();
+        });
+
+        rongKwInput.addEventListener('keydown', function (rongEvent) {
+          if (rongEvent.key === 'Enter') {
+            rongEvent.preventDefault();
+            document.getElementById('rongArticleSearch').click();
+          }
+        });
+
+        rongCategoryFilter.addEventListener('change', function () {
+          rongCategoryId = rongCategoryFilter.value;
+          rongPage = 1;
+          rongLoadList();
+        });
+
+        document.getElementById('rongArticleReset').addEventListener('click', function () {
+          rongKwInput.value = '';
+          rongCategoryFilter.value = '';
+          rongKw = '';
+          rongCategoryId = '';
+          rongPage = 1;
+          rongLoadList();
+        });
+
+        document.getElementById('rongArticleRefresh').addEventListener('click', function () {
+          rongLoadList();
+        });
+
+        document.getElementById('rongArticleCreate').addEventListener('click', rongOpenCreate);
+
+        rongTbody.addEventListener('click', function (rongEvent) {
+          const rongBtn = rongEvent.target.closest('button[data-action]');
+          if (!rongBtn) {
+            return;
+          }
+          const rongId = rongBtn.getAttribute('data-id');
+          if (rongBtn.getAttribute('data-action') === 'edit') {
+            rongOpenEdit(rongId);
+          } else if (rongBtn.getAttribute('data-action') === 'delete') {
+            rongDeleteArticle(rongId);
+          }
+        });
+
+        rongCoverSelect.addEventListener('change', rongUpdateCoverPreview);
+        rongForm.addEventListener('submit', rongSaveArticle);
+
+        rongForm.addEventListener('input', function (rongEvent) {
+          if (rongEvent.target.matches('.rong_input, .rong_select, .rong_textarea')) {
+            rongClearFieldError(rongEvent.target);
+          }
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        if (!rongAdminGuard()) {
+          return;
+        }
+        rongAdminRenderSidebar('article');
+        rongBindEvents();
+        rongLoadCategories();
+        rongLoadList();
+      });
+    })();
+  </script>
+</body>
+</html>

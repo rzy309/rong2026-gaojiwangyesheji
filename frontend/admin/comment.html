@@ -1,0 +1,268 @@
+<!--
+  姓名：荣子祎 | 学号：24001010309 | 时间：2026-12-03 | 大模型：DeepSeek-V4.1-Flash
+  页面：后台评论管理（列表 / 关键词与状态筛选 / 分页 / 审核通过 / 拒绝 / 删除）
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>评论管理 | 博客后台</title>
+  <link rel="stylesheet" href="css/rong_admin.css">
+</head>
+<body>
+  <div class="rong_admin_layout">
+    <aside class="rong_admin_sidebar" id="rongAdminSidebar"></aside>
+
+    <main class="rong_admin_main">
+      <header class="rong_admin_topbar">
+        <div>
+          <h1 class="rong_admin_page_title">评论管理</h1>
+          <p class="rong_admin_page_desc">审核评论内容，维护博客互动环境</p>
+        </div>
+        <div class="rong_admin_topbar_right">
+          <button type="button" class="rong_btn rong_btn_ghost" id="rongCommentRefresh">刷新列表</button>
+        </div>
+      </header>
+
+      <section class="rong_admin_panel">
+        <div class="rong_admin_toolbar">
+          <div class="rong_toolbar_group">
+            <input type="text" class="rong_input rong_input_search" id="rongCommentKw" placeholder="搜索昵称 / 评论内容">
+            <select class="rong_select" id="rongCommentStatusFilter">
+              <option value="">全部状态</option>
+              <option value="pending">待审核</option>
+              <option value="approved">已通过</option>
+              <option value="rejected">已拒绝</option>
+            </select>
+            <button type="button" class="rong_btn rong_btn_primary" id="rongCommentSearch">搜索</button>
+            <button type="button" class="rong_btn rong_btn_ghost" id="rongCommentReset">重置</button>
+          </div>
+        </div>
+
+        <div class="rong_table_wrap">
+          <table class="rong_table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>文章ID</th>
+                <th>昵称</th>
+                <th>内容</th>
+                <th>状态</th>
+                <th>时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="rongCommentTbody">
+              <tr><td class="rong_table_empty" colspan="7">加载中……</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="rong_pagination" id="rongPagination"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/rong_admin_common.js"></script>
+  <script>
+    'use strict';
+
+    (function rongCommentPage() {
+      const rongSize = 10;
+      let rongPage = 1;
+      let rongKw = '';
+      let rongStatus = '';
+      let rongCommentMap = {};
+
+      const rongTbody = document.getElementById('rongCommentTbody');
+      const rongPagination = document.getElementById('rongPagination');
+      const rongKwInput = document.getElementById('rongCommentKw');
+      const rongStatusFilter = document.getElementById('rongCommentStatusFilter');
+
+      function rongTruncate(text, length) {
+        const rongText = String(text || '');
+        if (rongText.length <= length) {
+          return rongText;
+        }
+        return rongText.slice(0, length) + '…';
+      }
+
+      function rongRenderRows(list) {
+        rongCommentMap = {};
+        if (!list.length) {
+          rongTbody.innerHTML = '<tr><td class="rong_table_empty" colspan="7">暂无评论数据</td></tr>';
+          return;
+        }
+        rongTbody.innerHTML = list.map(function (rongItem) {
+          rongCommentMap[rongItem.rong_id] = rongItem;
+          const rongContent = rongItem.rong_content || '';
+          const rongApproveDisabled = rongItem.rong_status === 'approved' ? ' disabled' : '';
+          const rongRejectDisabled = rongItem.rong_status === 'rejected' ? ' disabled' : '';
+          return '<tr>' +
+            '<td>' + rongAdminEscape(rongItem.rong_id) + '</td>' +
+            '<td>' + rongAdminEscape(rongItem.rong_article_id) + '</td>' +
+            '<td>' + rongAdminEscape(rongItem.rong_nickname || '匿名用户') + '</td>' +
+            '<td><span class="rong_text_truncate" title="' + rongAdminEscape(rongContent) + '">' +
+              rongAdminEscape(rongTruncate(rongContent, 60)) + '</span></td>' +
+            '<td>' + rongAdminStatusBadge(rongItem.rong_status) + '</td>' +
+            '<td class="rong_text_muted">' + rongAdminDate(rongItem.rong_created_at) + '</td>' +
+            '<td><div class="rong_table_actions">' +
+              '<button type="button" class="rong_btn rong_btn_ghost rong_btn_sm" data-action="approve" data-id="' + rongAdminEscape(rongItem.rong_id) + '"' + rongApproveDisabled + '>通过</button>' +
+              '<button type="button" class="rong_btn rong_btn_ghost rong_btn_sm" data-action="reject" data-id="' + rongAdminEscape(rongItem.rong_id) + '"' + rongRejectDisabled + '>拒绝</button>' +
+              '<button type="button" class="rong_btn rong_btn_danger rong_btn_sm" data-action="delete" data-id="' + rongAdminEscape(rongItem.rong_id) + '">删除</button>' +
+            '</div></td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      async function rongLoadList() {
+        rongTbody.innerHTML = '<tr><td class="rong_table_empty" colspan="7">加载中……</td></tr>';
+        const rongParams = new URLSearchParams();
+        rongParams.set('page', String(rongPage));
+        rongParams.set('size', String(rongSize));
+        if (rongKw) {
+          rongParams.set('rong_kw', rongKw);
+        }
+        if (rongStatus) {
+          rongParams.set('rong_status', rongStatus);
+        }
+
+        try {
+          const rongJson = await rongAdminFetch('/api/rong/admin/comment/list?' + rongParams.toString());
+          if (rongJson.code !== 0 || !rongJson.data) {
+            throw new Error(rongJson.msg || '评论列表加载失败');
+          }
+          const rongData = rongJson.data;
+          rongPage = Number(rongData.rong_page) || rongPage;
+          rongRenderRows(rongData.rong_list || []);
+          rongAdminPagination({
+            total: rongData.rong_total,
+            page: rongPage,
+            size: Number(rongData.rong_size) || rongSize,
+            container: rongPagination,
+            onChange: function (rongTargetPage) {
+              rongPage = rongTargetPage;
+              rongLoadList();
+            }
+          });
+        } catch (rongErr) {
+          console.error('[rong_admin] 评论列表加载失败：', rongErr);
+          rongTbody.innerHTML = '<tr><td class="rong_table_empty" colspan="7">评论列表加载失败：' + rongAdminEscape(rongErr.message) + '</td></tr>';
+          rongPagination.innerHTML = '';
+          rongAdminToast('评论列表加载失败', 'error');
+        }
+      }
+
+      async function rongUpdateStatus(id, status) {
+        const rongItem = rongCommentMap[id];
+        if (!rongItem) {
+          rongAdminToast('未找到该评论数据', 'error');
+          return;
+        }
+        try {
+          const rongJson = await rongAdminFetch('/api/rong/admin/comment/update', {
+            method: 'POST',
+            body: {
+              rong_id: id,
+              rong_status: status,
+              rong_content: rongItem.rong_content || ''
+            }
+          });
+          if (rongJson.code !== 0) {
+            throw new Error(rongJson.msg || '操作失败');
+          }
+          rongAdminToast(status === 'approved' ? '评论审核通过' : '评论已拒绝', 'success');
+          rongLoadList();
+        } catch (rongErr) {
+          console.error('[rong_admin] 评论状态更新失败：', rongErr);
+          rongAdminToast(rongErr.message || '评论状态更新失败', 'error');
+        }
+      }
+
+      async function rongDeleteComment(id) {
+        const rongItem = rongCommentMap[id];
+        const rongNickname = rongItem ? rongItem.rong_nickname : '该评论';
+        const rongOk = await rongAdminConfirm('确定删除「' + rongNickname + '」的评论吗？删除后不可恢复。');
+        if (!rongOk) {
+          return;
+        }
+        try {
+          const rongJson = await rongAdminFetch('/api/rong/admin/comment/delete', {
+            method: 'POST',
+            body: { rong_id: id }
+          });
+          if (rongJson.code !== 0) {
+            throw new Error(rongJson.msg || '删除失败');
+          }
+          rongAdminToast('评论删除成功', 'success');
+          rongLoadList();
+        } catch (rongErr) {
+          console.error('[rong_admin] 评论删除失败：', rongErr);
+          rongAdminToast(rongErr.message || '评论删除失败', 'error');
+        }
+      }
+
+      function rongBindEvents() {
+        document.getElementById('rongCommentSearch').addEventListener('click', function () {
+          rongKw = rongKwInput.value.trim();
+          rongStatus = rongStatusFilter.value;
+          rongPage = 1;
+          rongLoadList();
+        });
+
+        rongKwInput.addEventListener('keydown', function (rongEvent) {
+          if (rongEvent.key === 'Enter') {
+            rongEvent.preventDefault();
+            document.getElementById('rongCommentSearch').click();
+          }
+        });
+
+        rongStatusFilter.addEventListener('change', function () {
+          rongStatus = rongStatusFilter.value;
+          rongPage = 1;
+          rongLoadList();
+        });
+
+        document.getElementById('rongCommentReset').addEventListener('click', function () {
+          rongKwInput.value = '';
+          rongStatusFilter.value = '';
+          rongKw = '';
+          rongStatus = '';
+          rongPage = 1;
+          rongLoadList();
+        });
+
+        document.getElementById('rongCommentRefresh').addEventListener('click', function () {
+          rongLoadList();
+        });
+
+        rongTbody.addEventListener('click', function (rongEvent) {
+          const rongBtn = rongEvent.target.closest('button[data-action]');
+          if (!rongBtn || rongBtn.disabled) {
+            return;
+          }
+          const rongId = rongBtn.getAttribute('data-id');
+          const rongAction = rongBtn.getAttribute('data-action');
+          if (rongAction === 'approve') {
+            rongUpdateStatus(rongId, 'approved');
+          } else if (rongAction === 'reject') {
+            rongUpdateStatus(rongId, 'rejected');
+          } else if (rongAction === 'delete') {
+            rongDeleteComment(rongId);
+          }
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        if (!rongAdminGuard()) {
+          return;
+        }
+        rongAdminRenderSidebar('comment');
+        rongBindEvents();
+        rongLoadList();
+      });
+    })();
+  </script>
+</body>
+</html>

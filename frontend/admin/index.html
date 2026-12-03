@@ -1,0 +1,263 @@
+<!--
+  姓名：荣子祎 | 学号：24001010309 | 时间：2026-12-03 | 大模型：DeepSeek-V4.1-Flash
+  页面：后台仪表盘（统计卡 + ECharts 图表）
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>仪表盘 | 博客后台</title>
+  <link rel="stylesheet" href="css/rong_admin.css">
+</head>
+<body>
+  <div class="rong_admin_layout">
+    <aside class="rong_admin_sidebar" id="rongAdminSidebar"></aside>
+
+    <main class="rong_admin_main">
+      <header class="rong_admin_topbar">
+        <div>
+          <h1 class="rong_admin_page_title">仪表盘</h1>
+          <p class="rong_admin_page_desc">博客运营数据总览，图表数据实时取自后端接口</p>
+        </div>
+        <div class="rong_admin_topbar_right">
+          <button type="button" class="rong_btn rong_btn_ghost" id="rongDashRefresh">刷新数据</button>
+        </div>
+      </header>
+
+      <div class="rong_admin_alert rong_admin_alert_hidden" id="rongDashError"></div>
+
+      <section class="rong_admin_stats" id="rongStatCards"></section>
+
+      <section class="rong_chart_grid">
+        <article class="rong_chart_card">
+          <div class="rong_chart_head">
+            <h2 class="rong_chart_title">分类文章分布</h2>
+            <span class="rong_chart_hint">按分类统计文章数量</span>
+          </div>
+          <div class="rong_chart" id="rongCategoryChart"></div>
+        </article>
+
+        <article class="rong_chart_card">
+          <div class="rong_chart_head">
+            <h2 class="rong_chart_title">近 7 天新增文章</h2>
+            <span class="rong_chart_hint">每日新增文章趋势</span>
+          </div>
+          <div class="rong_chart" id="rongRecentChart"></div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script src="../js/echarts.min.js"></script>
+  <script src="js/rong_admin_common.js"></script>
+  <script>
+    'use strict';
+
+    (function rongDashboardInit() {
+      const rongStatDefs = [
+        { key: 'rong_total_article', label: '文章总数', icon: '✎', color: 'teal' },
+        { key: 'rong_total_category', label: '分类总数', icon: '▤', color: 'indigo' },
+        { key: 'rong_total_user', label: '用户总数', icon: '☺', color: 'pink' },
+        { key: 'rong_total_comment', label: '评论总数', icon: '✉', color: 'amber' },
+        { key: 'rong_total_views', label: '总阅读量', icon: '◉', color: 'blue' }
+      ];
+
+      const rongStatCards = document.getElementById('rongStatCards');
+      const rongDashError = document.getElementById('rongDashError');
+      const rongDashRefresh = document.getElementById('rongDashRefresh');
+      let rongCategoryChart = null;
+      let rongRecentChart = null;
+
+      function rongRenderStats(data) {
+        rongStatCards.innerHTML = rongStatDefs.map(function (rongDef) {
+          const rongValue = data && data[rongDef.key] !== undefined && data[rongDef.key] !== null
+            ? data[rongDef.key]
+            : '--';
+          return '<div class="rong_stat_card">' +
+            '<div class="rong_stat_icon rong_stat_icon_' + rongDef.color + '">' + rongDef.icon + '</div>' +
+            '<div class="rong_stat_meta">' +
+              '<span class="rong_stat_label">' + rongDef.label + '</span>' +
+              '<strong class="rong_stat_value">' + rongAdminEscape(rongValue) + '</strong>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      function rongChartEmptyOption(text) {
+        return {
+          graphic: [{
+            type: 'text',
+            left: 'center',
+            top: 'middle',
+            style: { text: text, fill: '#6f82a3', font: '14px "PingFang SC", "Microsoft YaHei", sans-serif' }
+          }]
+        };
+      }
+
+      function rongBarOption(list) {
+        if (!list || !list.length) {
+          return rongChartEmptyOption('暂无分类统计数据');
+        }
+        const rongNames = list.map(function (rongItem) {
+          return rongItem.rong_name;
+        });
+        const rongCounts = list.map(function (rongItem) {
+          return Number(rongItem.rong_count) || 0;
+        });
+
+        return {
+          tooltip: {
+            trigger: 'axis',
+            backgroundColor: 'rgba(10, 18, 34, 0.95)',
+            borderColor: 'rgba(255, 255, 255, 0.12)',
+            textStyle: { color: '#eef3ff' }
+          },
+          grid: { left: 12, right: 18, top: 30, bottom: 10, containLabel: true },
+          xAxis: {
+            type: 'category',
+            data: rongNames,
+            axisLine: { lineStyle: { color: 'rgba(255,255,255,0.14)' } },
+            axisTick: { show: false },
+            axisLabel: { color: '#9fb0cc', interval: 0, rotate: rongNames.length > 6 ? 24 : 0 }
+          },
+          yAxis: {
+            type: 'value',
+            minInterval: 1,
+            axisLabel: { color: '#9fb0cc' },
+            splitLine: { lineStyle: { color: 'rgba(255,255,255,0.06)' } }
+          },
+          series: [{
+            name: '文章数',
+            type: 'bar',
+            data: rongCounts,
+            barMaxWidth: 42,
+            itemStyle: {
+              borderRadius: [7, 7, 0, 0],
+              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                { offset: 0, color: '#4fd1c5' },
+                { offset: 1, color: 'rgba(124, 140, 248, 0.55)' }
+              ])
+            },
+            label: {
+              show: true,
+              position: 'top',
+              color: '#9fe8df',
+              fontSize: 12
+            }
+          }]
+        };
+      }
+
+      function rongLineOption(list) {
+        if (!list || !list.length) {
+          return rongChartEmptyOption('暂无近 7 天新增数据');
+        }
+        const rongDates = list.map(function (rongItem) {
+          return rongItem.rong_date;
+        });
+        const rongCounts = list.map(function (rongItem) {
+          return Number(rongItem.rong_count) || 0;
+        });
+
+        return {
+          tooltip: {
+            trigger: 'axis',
+            backgroundColor: 'rgba(10, 18, 34, 0.95)',
+            borderColor: 'rgba(255, 255, 255, 0.12)',
+            textStyle: { color: '#eef3ff' }
+          },
+          grid: { left: 12, right: 18, top: 30, bottom: 10, containLabel: true },
+          xAxis: {
+            type: 'category',
+            boundaryGap: false,
+            data: rongDates,
+            axisLine: { lineStyle: { color: 'rgba(255,255,255,0.14)' } },
+            axisTick: { show: false },
+            axisLabel: { color: '#9fb0cc' }
+          },
+          yAxis: {
+            type: 'value',
+            minInterval: 1,
+            axisLabel: { color: '#9fb0cc' },
+            splitLine: { lineStyle: { color: 'rgba(255,255,255,0.06)' } }
+          },
+          series: [{
+            name: '新增文章',
+            type: 'line',
+            smooth: true,
+            symbol: 'circle',
+            symbolSize: 8,
+            data: rongCounts,
+            lineStyle: { width: 3, color: '#4fd1c5' },
+            itemStyle: { color: '#4fd1c5', borderColor: '#0a1324', borderWidth: 2 },
+            areaStyle: {
+              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                { offset: 0, color: 'rgba(79, 209, 197, 0.36)' },
+                { offset: 1, color: 'rgba(79, 209, 197, 0.02)' }
+              ])
+            }
+          }]
+        };
+      }
+
+      function rongRenderCharts(data) {
+        if (typeof echarts === 'undefined') {
+          console.error('[rong_admin] ECharts 未加载，无法渲染图表');
+          rongDashError.classList.remove('rong_admin_alert_hidden');
+          rongDashError.textContent = '图表库加载失败，请检查 ../js/echarts.min.js';
+          return;
+        }
+
+        if (!rongCategoryChart) {
+          rongCategoryChart = echarts.init(document.getElementById('rongCategoryChart'));
+        }
+        if (!rongRecentChart) {
+          rongRecentChart = echarts.init(document.getElementById('rongRecentChart'));
+        }
+
+        rongCategoryChart.setOption(rongBarOption(data.rong_category_stat), true);
+        rongRecentChart.setOption(rongLineOption(data.rong_recent_stat), true);
+      }
+
+      async function rongLoadOverview() {
+        rongDashError.classList.add('rong_admin_alert_hidden');
+        rongDashError.textContent = '';
+        try {
+          const rongJson = await rongAdminFetch('/api/rong/admin/stat/overview');
+          if (rongJson.code !== 0 || !rongJson.data) {
+            throw new Error(rongJson.msg || '统计数据加载失败');
+          }
+          rongRenderStats(rongJson.data);
+          rongRenderCharts(rongJson.data);
+        } catch (rongErr) {
+          console.error('[rong_admin] 仪表盘数据加载失败：', rongErr);
+          rongRenderStats(null);
+          rongDashError.textContent = '数据加载失败：' + (rongErr.message || '请检查后端服务是否启动');
+          rongDashError.classList.remove('rong_admin_alert_hidden');
+        }
+      }
+
+      function rongResizeCharts() {
+        if (rongCategoryChart) {
+          rongCategoryChart.resize();
+        }
+        if (rongRecentChart) {
+          rongRecentChart.resize();
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        if (!rongAdminGuard()) {
+          return;
+        }
+        rongAdminRenderSidebar('index');
+        rongRenderStats(null);
+        rongLoadOverview();
+        rongDashRefresh.addEventListener('click', rongLoadOverview);
+        window.addEventListener('resize', rongResizeCharts);
+      });
+    })();
+  </script>
+</body>
+</html>

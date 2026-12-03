@@ -1,0 +1,453 @@
+<!--
+  姓名：荣子祎 | 学号：24001010309 | 时间：2026-12-03 | 大模型：DeepSeek-V4.1-Flash
+  页面：后台用户管理（列表 / 搜索 / 分页 / 新增 / 编辑 / 删除）
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>用户管理 | 博客后台</title>
+  <link rel="stylesheet" href="css/rong_admin.css">
+</head>
+<body>
+  <div class="rong_admin_layout">
+    <aside class="rong_admin_sidebar" id="rongAdminSidebar"></aside>
+
+    <main class="rong_admin_main">
+      <header class="rong_admin_topbar">
+        <div>
+          <h1 class="rong_admin_page_title">用户管理</h1>
+          <p class="rong_admin_page_desc">管理后台与前台账号、角色及启用状态</p>
+        </div>
+        <div class="rong_admin_topbar_right">
+          <button type="button" class="rong_btn rong_btn_ghost" id="rongUserRefresh">刷新列表</button>
+        </div>
+      </header>
+
+      <section class="rong_admin_panel">
+        <div class="rong_admin_toolbar">
+          <div class="rong_toolbar_group">
+            <input type="text" class="rong_input rong_input_search" id="rongUserKw" placeholder="搜索用户名 / 昵称 / 手机号">
+            <button type="button" class="rong_btn rong_btn_primary" id="rongUserSearch">搜索</button>
+            <button type="button" class="rong_btn rong_btn_ghost" id="rongUserReset">重置</button>
+          </div>
+          <div class="rong_toolbar_spacer"></div>
+          <button type="button" class="rong_btn rong_btn_primary" id="rongUserCreate">+ 新增用户</button>
+        </div>
+
+        <div class="rong_table_wrap">
+          <table class="rong_table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>用户名</th>
+                <th>昵称</th>
+                <th>手机号</th>
+                <th>角色</th>
+                <th>状态</th>
+                <th>时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="rongUserTbody">
+              <tr><td class="rong_table_empty" colspan="8">加载中……</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="rong_pagination" id="rongPagination"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="rong_modal" id="rongUserModal">
+    <div class="rong_modal_box">
+      <div class="rong_modal_head">
+        <span class="rong_modal_title" id="rongUserModalTitle">新增用户</span>
+        <button type="button" class="rong_modal_close" data-rong-close>×</button>
+      </div>
+      <form id="rongUserForm" novalidate>
+        <div class="rong_modal_body">
+          <div class="rong_form_grid">
+            <input type="hidden" name="rong_id">
+
+            <div class="rong_form_item">
+              <label class="rong_form_label" for="rongUserName">用户名<span class="rong_required">*</span></label>
+              <input type="text" class="rong_input rong_input_block" id="rongUserName" name="rong_username" maxlength="40" placeholder="请输入登录用户名">
+            </div>
+
+            <div class="rong_form_item">
+              <label class="rong_form_label" for="rongUserPassword">密码<span class="rong_required" id="rongUserPasswordRequired">*</span></label>
+              <input type="password" class="rong_input rong_input_block" id="rongUserPassword" name="rong_password" maxlength="60" placeholder="请输入密码">
+              <span class="rong_form_hint" id="rongUserPasswordHint">至少 6 位字符</span>
+            </div>
+
+            <div class="rong_form_item">
+              <label class="rong_form_label" for="rongUserNickname">昵称<span class="rong_required">*</span></label>
+              <input type="text" class="rong_input rong_input_block" id="rongUserNickname" name="rong_nickname" maxlength="40" placeholder="请输入昵称">
+            </div>
+
+            <div class="rong_form_item">
+              <label class="rong_form_label" for="rongUserPhone">手机号</label>
+              <input type="text" class="rong_input rong_input_block" id="rongUserPhone" name="rong_phone" maxlength="11" placeholder="请输入 11 位手机号（选填）">
+            </div>
+
+            <div class="rong_form_item">
+              <label class="rong_form_label" for="rongUserRole">角色</label>
+              <select class="rong_select rong_select_block" id="rongUserRole" name="rong_role">
+                <option value="user">普通用户</option>
+                <option value="editor">内容编辑</option>
+                <option value="admin">管理员</option>
+              </select>
+            </div>
+
+            <div class="rong_form_item">
+              <label class="rong_form_label" for="rongUserStatus">状态</label>
+              <select class="rong_select rong_select_block" id="rongUserStatus" name="rong_status">
+                <option value="active">正常</option>
+                <option value="disabled">禁用</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="rong_modal_foot">
+          <button type="button" class="rong_btn rong_btn_ghost" data-rong-close>取消</button>
+          <button type="submit" class="rong_btn rong_btn_primary" id="rongUserSave">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/rong_admin_common.js"></script>
+  <script>
+    'use strict';
+
+    (function rongUserPage() {
+      const rongSize = 10;
+      let rongPage = 1;
+      let rongKw = '';
+      let rongEditingId = '';
+      let rongUserMap = {};
+
+      const rongTbody = document.getElementById('rongUserTbody');
+      const rongPagination = document.getElementById('rongPagination');
+      const rongKwInput = document.getElementById('rongUserKw');
+      const rongForm = document.getElementById('rongUserForm');
+      const rongModal = document.getElementById('rongUserModal');
+      const rongModalTitle = document.getElementById('rongUserModalTitle');
+      const rongSaveBtn = document.getElementById('rongUserSave');
+      const rongNameInput = document.getElementById('rongUserName');
+      const rongPasswordInput = document.getElementById('rongUserPassword');
+      const rongPasswordRequired = document.getElementById('rongUserPasswordRequired');
+      const rongPasswordHint = document.getElementById('rongUserPasswordHint');
+      const rongRoleSelect = document.getElementById('rongUserRole');
+      const rongStatusSelect = document.getElementById('rongUserStatus');
+
+      const rongRoleLabels = { admin: '管理员', editor: '内容编辑', user: '普通用户' };
+
+      function rongSyncOption(select, value, label) {
+        if (!value) {
+          return;
+        }
+        const rongExists = Array.prototype.slice.call(select.options).some(function (rongOption) {
+          return rongOption.value === value;
+        });
+        if (!rongExists) {
+          const rongOption = document.createElement('option');
+          rongOption.value = value;
+          rongOption.textContent = label || value;
+          select.appendChild(rongOption);
+        }
+        select.value = value;
+      }
+
+      function rongRenderRows(list) {
+        rongUserMap = {};
+        if (!list.length) {
+          rongTbody.innerHTML = '<tr><td class="rong_table_empty" colspan="8">暂无用户数据</td></tr>';
+          return;
+        }
+        rongTbody.innerHTML = list.map(function (rongItem) {
+          rongUserMap[rongItem.rong_id] = rongItem;
+          const rongRoleText = rongRoleLabels[rongItem.rong_role] || rongItem.rong_role || '-';
+          return '<tr>' +
+            '<td>' + rongAdminEscape(rongItem.rong_id) + '</td>' +
+            '<td>' + rongAdminEscape(rongItem.rong_username) + '</td>' +
+            '<td>' + rongAdminEscape(rongItem.rong_nickname || '-') + '</td>' +
+            '<td>' + rongAdminEscape(rongItem.rong_phone || '-') + '</td>' +
+            '<td>' + rongAdminEscape(rongRoleText) + '</td>' +
+            '<td>' + rongAdminStatusBadge(rongItem.rong_status) + '</td>' +
+            '<td class="rong_text_muted">' + rongAdminDate(rongItem.rong_created_at) + '</td>' +
+            '<td><div class="rong_table_actions">' +
+              '<button type="button" class="rong_btn rong_btn_ghost rong_btn_sm" data-action="edit" data-id="' + rongAdminEscape(rongItem.rong_id) + '">编辑</button>' +
+              '<button type="button" class="rong_btn rong_btn_danger rong_btn_sm" data-action="delete" data-id="' + rongAdminEscape(rongItem.rong_id) + '">删除</button>' +
+            '</div></td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      async function rongLoadList() {
+        rongTbody.innerHTML = '<tr><td class="rong_table_empty" colspan="8">加载中……</td></tr>';
+        const rongParams = new URLSearchParams();
+        rongParams.set('page', String(rongPage));
+        rongParams.set('size', String(rongSize));
+        if (rongKw) {
+          rongParams.set('rong_kw', rongKw);
+        }
+
+        try {
+          const rongJson = await rongAdminFetch('/api/rong/admin/user/list?' + rongParams.toString());
+          if (rongJson.code !== 0 || !rongJson.data) {
+            throw new Error(rongJson.msg || '用户列表加载失败');
+          }
+          const rongData = rongJson.data;
+          rongPage = Number(rongData.rong_page) || rongPage;
+          rongRenderRows(rongData.rong_list || []);
+          rongAdminPagination({
+            total: rongData.rong_total,
+            page: rongPage,
+            size: Number(rongData.rong_size) || rongSize,
+            container: rongPagination,
+            onChange: function (rongTargetPage) {
+              rongPage = rongTargetPage;
+              rongLoadList();
+            }
+          });
+        } catch (rongErr) {
+          console.error('[rong_admin] 用户列表加载失败：', rongErr);
+          rongTbody.innerHTML = '<tr><td class="rong_table_empty" colspan="8">用户列表加载失败：' + rongAdminEscape(rongErr.message) + '</td></tr>';
+          rongPagination.innerHTML = '';
+          rongAdminToast('用户列表加载失败', 'error');
+        }
+      }
+
+      function rongOpenCreate() {
+        rongEditingId = '';
+        rongAdminResetForm(rongForm);
+        rongNameInput.disabled = false;
+        rongPasswordInput.disabled = false;
+        rongPasswordRequired.style.display = '';
+        rongPasswordInput.placeholder = '请输入密码';
+        rongPasswordHint.textContent = '至少 6 位字符';
+        rongRoleSelect.value = 'user';
+        rongStatusSelect.value = 'active';
+        rongModalTitle.textContent = '新增用户';
+        rongAdminOpenModal(rongModal);
+      }
+
+      function rongOpenEdit(id) {
+        const rongItem = rongUserMap[id];
+        if (!rongItem) {
+          rongAdminToast('未找到该用户数据', 'error');
+          return;
+        }
+        rongEditingId = rongItem.rong_id;
+        rongAdminFillForm(rongForm, rongItem);
+        rongSyncOption(rongRoleSelect, rongItem.rong_role, rongRoleLabels[rongItem.rong_role]);
+        rongSyncOption(rongStatusSelect, rongItem.rong_status);
+        rongNameInput.disabled = true;
+        rongPasswordInput.value = '';
+        rongPasswordRequired.style.display = 'none';
+        rongPasswordInput.placeholder = '留空则不修改密码';
+        rongPasswordHint.textContent = '如需修改密码请输入新密码（至少 6 位）';
+        rongModalTitle.textContent = '编辑用户';
+        rongAdminOpenModal(rongModal);
+      }
+
+      function rongClearFieldError(field) {
+        field.classList.remove('rong_input_invalid');
+        const rongItem = field.closest('.rong_form_item');
+        if (rongItem) {
+          const rongError = rongItem.querySelector('.rong_field_error');
+          if (rongError) {
+            rongError.textContent = '';
+          }
+        }
+      }
+
+      function rongSetFieldError(field, msg) {
+        field.classList.add('rong_input_invalid');
+        const rongItem = field.closest('.rong_form_item');
+        if (rongItem) {
+          let rongError = rongItem.querySelector('.rong_field_error');
+          if (!rongError) {
+            rongError = document.createElement('p');
+            rongError.className = 'rong_field_error';
+            rongItem.appendChild(rongError);
+          }
+          rongError.textContent = msg;
+        }
+      }
+
+      function rongValidateForm() {
+        if (!rongEditingId && !String(rongNameInput.value).trim()) {
+          rongSetFieldError(rongNameInput, '请填写用户名');
+          return '请填写用户名';
+        }
+        rongClearFieldError(rongNameInput);
+
+        const rongPassword = String(rongPasswordInput.value);
+        if (!rongEditingId && !rongPassword) {
+          rongSetFieldError(rongPasswordInput, '请填写密码');
+          return '请填写密码';
+        }
+        if (rongPassword && rongPassword.length < 6) {
+          rongSetFieldError(rongPasswordInput, '密码长度不能少于 6 位');
+          return '密码长度不能少于 6 位';
+        }
+        rongClearFieldError(rongPasswordInput);
+
+        const rongNickname = document.getElementById('rongUserNickname');
+        if (!String(rongNickname.value).trim()) {
+          rongSetFieldError(rongNickname, '请填写昵称');
+          return '请填写昵称';
+        }
+        rongClearFieldError(rongNickname);
+
+        const rongPhone = document.getElementById('rongUserPhone');
+        const rongPhoneValue = String(rongPhone.value).trim();
+        if (rongPhoneValue && !/^1[3-9]\d{9}$/.test(rongPhoneValue)) {
+          rongSetFieldError(rongPhone, '手机号格式不正确，请输入 11 位手机号');
+          return '手机号格式不正确，请输入 11 位手机号';
+        }
+        rongClearFieldError(rongPhone);
+        return '';
+      }
+
+      async function rongSaveUser(rongEvent) {
+        rongEvent.preventDefault();
+        const rongErrorMsg = rongValidateForm();
+        if (rongErrorMsg) {
+          rongAdminToast(rongErrorMsg, 'error');
+          return;
+        }
+
+        const rongNickname = document.getElementById('rongUserNickname').value.trim();
+        const rongPhone = document.getElementById('rongUserPhone').value.trim();
+        let rongUrl = '/api/rong/admin/user/create';
+        let rongPayload;
+
+        if (rongEditingId) {
+          rongPayload = {
+            rong_id: rongEditingId,
+            rong_nickname: rongNickname,
+            rong_phone: rongPhone,
+            rong_role: rongRoleSelect.value,
+            rong_status: rongStatusSelect.value
+          };
+          if (rongPasswordInput.value) {
+            rongPayload.rong_password = rongPasswordInput.value;
+          }
+          rongUrl = '/api/rong/admin/user/update';
+        } else {
+          rongPayload = {
+            rong_username: rongNameInput.value.trim(),
+            rong_password: rongPasswordInput.value,
+            rong_nickname: rongNickname,
+            rong_phone: rongPhone,
+            rong_role: rongRoleSelect.value,
+            rong_status: rongStatusSelect.value
+          };
+        }
+
+        rongSaveBtn.disabled = true;
+        try {
+          const rongJson = await rongAdminFetch(rongUrl, { method: 'POST', body: rongPayload });
+          if (rongJson.code !== 0) {
+            throw new Error(rongJson.msg || '保存失败');
+          }
+          rongAdminToast(rongEditingId ? '用户修改成功' : '用户新增成功', 'success');
+          rongAdminCloseModal(rongModal);
+          rongLoadList();
+        } catch (rongErr) {
+          console.error('[rong_admin] 用户保存失败：', rongErr);
+          rongAdminToast(rongErr.message || '用户保存失败', 'error');
+        } finally {
+          rongSaveBtn.disabled = false;
+        }
+      }
+
+      async function rongDeleteUser(id) {
+        const rongItem = rongUserMap[id];
+        const rongName = rongItem ? (rongItem.rong_nickname || rongItem.rong_username) : '该用户';
+        const rongOk = await rongAdminConfirm('确定删除用户「' + rongName + '」吗？删除后不可恢复。');
+        if (!rongOk) {
+          return;
+        }
+        try {
+          const rongJson = await rongAdminFetch('/api/rong/admin/user/delete', {
+            method: 'POST',
+            body: { rong_id: id }
+          });
+          if (rongJson.code !== 0) {
+            throw new Error(rongJson.msg || '删除失败');
+          }
+          rongAdminToast('用户删除成功', 'success');
+          rongLoadList();
+        } catch (rongErr) {
+          console.error('[rong_admin] 用户删除失败：', rongErr);
+          rongAdminToast(rongErr.message || '用户删除失败', 'error');
+        }
+      }
+
+      function rongBindEvents() {
+        document.getElementById('rongUserSearch').addEventListener('click', function () {
+          rongKw = rongKwInput.value.trim();
+          rongPage = 1;
+          rongLoadList();
+        });
+
+        rongKwInput.addEventListener('keydown', function (rongEvent) {
+          if (rongEvent.key === 'Enter') {
+            rongEvent.preventDefault();
+            document.getElementById('rongUserSearch').click();
+          }
+        });
+
+        document.getElementById('rongUserReset').addEventListener('click', function () {
+          rongKwInput.value = '';
+          rongKw = '';
+          rongPage = 1;
+          rongLoadList();
+        });
+
+        document.getElementById('rongUserRefresh').addEventListener('click', function () {
+          rongLoadList();
+        });
+
+        document.getElementById('rongUserCreate').addEventListener('click', rongOpenCreate);
+
+        rongTbody.addEventListener('click', function (rongEvent) {
+          const rongBtn = rongEvent.target.closest('button[data-action]');
+          if (!rongBtn) {
+            return;
+          }
+          const rongId = rongBtn.getAttribute('data-id');
+          if (rongBtn.getAttribute('data-action') === 'edit') {
+            rongOpenEdit(rongId);
+          } else if (rongBtn.getAttribute('data-action') === 'delete') {
+            rongDeleteUser(rongId);
+          }
+        });
+
+        rongForm.addEventListener('submit', rongSaveUser);
+        rongForm.addEventListener('input', function (rongEvent) {
+          if (rongEvent.target.matches('.rong_input, .rong_select, .rong_textarea')) {
+            rongClearFieldError(rongEvent.target);
+          }
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        if (!rongAdminGuard()) {
+          return;
+        }
+        rongAdminRenderSidebar('user');
+        rongBindEvents();
+        rongLoadList();
+      });
+    })();
+  </script>
+</body>
+</html>

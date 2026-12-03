@@ -1,0 +1,371 @@
+<!--
+  姓名：荣子祎 | 学号：24001010309 | 时间：2026-12-03 | 大模型：DeepSeek-V4.1-Flash
+  页面：后台分类管理（列表 / 搜索 / 分页 / 新增 / 编辑 / 删除）
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>分类管理 | 博客后台</title>
+  <link rel="stylesheet" href="css/rong_admin.css">
+</head>
+<body>
+  <div class="rong_admin_layout">
+    <aside class="rong_admin_sidebar" id="rongAdminSidebar"></aside>
+
+    <main class="rong_admin_main">
+      <header class="rong_admin_topbar">
+        <div>
+          <h1 class="rong_admin_page_title">分类管理</h1>
+          <p class="rong_admin_page_desc">维护文章分类名称、标识、描述与排序</p>
+        </div>
+        <div class="rong_admin_topbar_right">
+          <button type="button" class="rong_btn rong_btn_ghost" id="rongCategoryRefresh">刷新列表</button>
+        </div>
+      </header>
+
+      <section class="rong_admin_panel">
+        <div class="rong_admin_toolbar">
+          <div class="rong_toolbar_group">
+            <input type="text" class="rong_input rong_input_search" id="rongCategoryKw" placeholder="搜索分类名称 / slug">
+            <button type="button" class="rong_btn rong_btn_primary" id="rongCategorySearch">搜索</button>
+            <button type="button" class="rong_btn rong_btn_ghost" id="rongCategoryReset">重置</button>
+          </div>
+          <div class="rong_toolbar_spacer"></div>
+          <button type="button" class="rong_btn rong_btn_primary" id="rongCategoryCreate">+ 新增分类</button>
+        </div>
+
+        <div class="rong_table_wrap">
+          <table class="rong_table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>名称</th>
+                <th>slug</th>
+                <th>描述</th>
+                <th>排序</th>
+                <th>文章数</th>
+                <th>时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="rongCategoryTbody">
+              <tr><td class="rong_table_empty" colspan="8">加载中……</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="rong_pagination" id="rongPagination"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="rong_modal" id="rongCategoryModal">
+    <div class="rong_modal_box rong_modal_box_sm">
+      <div class="rong_modal_head">
+        <span class="rong_modal_title" id="rongCategoryModalTitle">新增分类</span>
+        <button type="button" class="rong_modal_close" data-rong-close>×</button>
+      </div>
+      <form id="rongCategoryForm" novalidate>
+        <div class="rong_modal_body">
+          <div class="rong_form_grid">
+            <input type="hidden" name="rong_id">
+
+            <div class="rong_form_item rong_form_item_full">
+              <label class="rong_form_label" for="rongCategoryName">分类名称<span class="rong_required">*</span></label>
+              <input type="text" class="rong_input rong_input_block" id="rongCategoryName" name="rong_name" maxlength="40" placeholder="例如：前端开发">
+            </div>
+
+            <div class="rong_form_item rong_form_item_full">
+              <label class="rong_form_label" for="rongCategorySlug">slug<span class="rong_required">*</span></label>
+              <input type="text" class="rong_input rong_input_block" id="rongCategorySlug" name="rong_slug" maxlength="60" placeholder="小写字母、数字和短横线，例如：frontend">
+            </div>
+
+            <div class="rong_form_item rong_form_item_full">
+              <label class="rong_form_label" for="rongCategorySort">排序</label>
+              <input type="number" class="rong_input rong_input_block" id="rongCategorySort" name="rong_sort" min="0" step="1" value="0" placeholder="数字越小越靠前">
+            </div>
+
+            <div class="rong_form_item rong_form_item_full">
+              <label class="rong_form_label" for="rongCategoryDesc">描述</label>
+              <textarea class="rong_textarea" id="rongCategoryDesc" name="rong_desc" rows="4" maxlength="200" placeholder="请输入分类描述（选填）"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="rong_modal_foot">
+          <button type="button" class="rong_btn rong_btn_ghost" data-rong-close>取消</button>
+          <button type="submit" class="rong_btn rong_btn_primary" id="rongCategorySave">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/rong_admin_common.js"></script>
+  <script>
+    'use strict';
+
+    (function rongCategoryPage() {
+      const rongSize = 10;
+      let rongPage = 1;
+      let rongKw = '';
+      let rongEditingId = '';
+      let rongCategoryMap = {};
+
+      const rongTbody = document.getElementById('rongCategoryTbody');
+      const rongPagination = document.getElementById('rongPagination');
+      const rongKwInput = document.getElementById('rongCategoryKw');
+      const rongForm = document.getElementById('rongCategoryForm');
+      const rongModal = document.getElementById('rongCategoryModal');
+      const rongModalTitle = document.getElementById('rongCategoryModalTitle');
+      const rongSaveBtn = document.getElementById('rongCategorySave');
+
+      function rongRenderRows(list) {
+        rongCategoryMap = {};
+        if (!list.length) {
+          rongTbody.innerHTML = '<tr><td class="rong_table_empty" colspan="8">暂无分类数据</td></tr>';
+          return;
+        }
+        rongTbody.innerHTML = list.map(function (rongItem) {
+          rongCategoryMap[rongItem.rong_id] = rongItem;
+          return '<tr>' +
+            '<td>' + rongAdminEscape(rongItem.rong_id) + '</td>' +
+            '<td>' + rongAdminEscape(rongItem.rong_name) + '</td>' +
+            '<td><code>' + rongAdminEscape(rongItem.rong_slug) + '</code></td>' +
+            '<td><span class="rong_text_truncate" title="' + rongAdminEscape(rongItem.rong_desc) + '">' +
+              rongAdminEscape(rongItem.rong_desc || '-') + '</span></td>' +
+            '<td>' + rongAdminEscape(rongItem.rong_sort === undefined ? 0 : rongItem.rong_sort) + '</td>' +
+            '<td>' + rongAdminEscape(rongItem.rong_article_count === undefined ? 0 : rongItem.rong_article_count) + '</td>' +
+            '<td class="rong_text_muted">' + rongAdminDate(rongItem.rong_created_at) + '</td>' +
+            '<td><div class="rong_table_actions">' +
+              '<button type="button" class="rong_btn rong_btn_ghost rong_btn_sm" data-action="edit" data-id="' + rongAdminEscape(rongItem.rong_id) + '">编辑</button>' +
+              '<button type="button" class="rong_btn rong_btn_danger rong_btn_sm" data-action="delete" data-id="' + rongAdminEscape(rongItem.rong_id) + '">删除</button>' +
+            '</div></td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      async function rongLoadList() {
+        rongTbody.innerHTML = '<tr><td class="rong_table_empty" colspan="8">加载中……</td></tr>';
+        const rongParams = new URLSearchParams();
+        rongParams.set('page', String(rongPage));
+        rongParams.set('size', String(rongSize));
+        if (rongKw) {
+          rongParams.set('rong_kw', rongKw);
+        }
+
+        try {
+          const rongJson = await rongAdminFetch('/api/rong/admin/category/list?' + rongParams.toString());
+          if (rongJson.code !== 0 || !rongJson.data) {
+            throw new Error(rongJson.msg || '分类列表加载失败');
+          }
+          const rongData = rongJson.data;
+          rongPage = Number(rongData.rong_page) || rongPage;
+          rongRenderRows(rongData.rong_list || []);
+          rongAdminPagination({
+            total: rongData.rong_total,
+            page: rongPage,
+            size: Number(rongData.rong_size) || rongSize,
+            container: rongPagination,
+            onChange: function (rongTargetPage) {
+              rongPage = rongTargetPage;
+              rongLoadList();
+            }
+          });
+        } catch (rongErr) {
+          console.error('[rong_admin] 分类列表加载失败：', rongErr);
+          rongTbody.innerHTML = '<tr><td class="rong_table_empty" colspan="8">分类列表加载失败：' + rongAdminEscape(rongErr.message) + '</td></tr>';
+          rongPagination.innerHTML = '';
+          rongAdminToast('分类列表加载失败', 'error');
+        }
+      }
+
+      function rongOpenCreate() {
+        rongEditingId = '';
+        rongAdminResetForm(rongForm);
+        document.getElementById('rongCategorySort').value = '0';
+        rongModalTitle.textContent = '新增分类';
+        rongAdminOpenModal(rongModal);
+      }
+
+      function rongOpenEdit(id) {
+        const rongItem = rongCategoryMap[id];
+        if (!rongItem) {
+          rongAdminToast('未找到该分类数据', 'error');
+          return;
+        }
+        rongEditingId = rongItem.rong_id;
+        rongAdminFillForm(rongForm, rongItem);
+        rongModalTitle.textContent = '编辑分类';
+        rongAdminOpenModal(rongModal);
+      }
+
+      function rongClearFieldError(field) {
+        field.classList.remove('rong_input_invalid');
+        const rongItem = field.closest('.rong_form_item');
+        if (rongItem) {
+          const rongError = rongItem.querySelector('.rong_field_error');
+          if (rongError) {
+            rongError.textContent = '';
+          }
+        }
+      }
+
+      function rongSetFieldError(field, msg) {
+        field.classList.add('rong_input_invalid');
+        const rongItem = field.closest('.rong_form_item');
+        if (rongItem) {
+          let rongError = rongItem.querySelector('.rong_field_error');
+          if (!rongError) {
+            rongError = document.createElement('p');
+            rongError.className = 'rong_field_error';
+            rongItem.appendChild(rongError);
+          }
+          rongError.textContent = msg;
+        }
+      }
+
+      function rongValidateForm() {
+        const rongName = document.getElementById('rongCategoryName');
+        const rongSlug = document.getElementById('rongCategorySlug');
+
+        if (!String(rongName.value).trim()) {
+          rongSetFieldError(rongName, '请填写分类名称');
+          return '请填写分类名称';
+        }
+        rongClearFieldError(rongName);
+
+        if (!String(rongSlug.value).trim()) {
+          rongSetFieldError(rongSlug, '请填写 slug');
+          return '请填写 slug';
+        }
+        if (!/^[a-z0-9\-]+$/.test(String(rongSlug.value).trim())) {
+          rongSetFieldError(rongSlug, 'slug 只能包含小写字母、数字和短横线');
+          return 'slug 只能包含小写字母、数字和短横线';
+        }
+        rongClearFieldError(rongSlug);
+        return '';
+      }
+
+      async function rongSaveCategory(rongEvent) {
+        rongEvent.preventDefault();
+        const rongErrorMsg = rongValidateForm();
+        if (rongErrorMsg) {
+          rongAdminToast(rongErrorMsg, 'error');
+          return;
+        }
+
+        const rongSortValue = document.getElementById('rongCategorySort').value;
+        const rongPayload = {
+          rong_name: document.getElementById('rongCategoryName').value.trim(),
+          rong_slug: document.getElementById('rongCategorySlug').value.trim(),
+          rong_desc: document.getElementById('rongCategoryDesc').value.trim(),
+          rong_sort: rongSortValue === '' ? 0 : Number(rongSortValue)
+        };
+
+        let rongUrl = '/api/rong/admin/category/create';
+        if (rongEditingId) {
+          rongPayload.rong_id = rongEditingId;
+          rongUrl = '/api/rong/admin/category/update';
+        }
+
+        rongSaveBtn.disabled = true;
+        try {
+          const rongJson = await rongAdminFetch(rongUrl, { method: 'POST', body: rongPayload });
+          if (rongJson.code !== 0) {
+            throw new Error(rongJson.msg || '保存失败');
+          }
+          rongAdminToast(rongEditingId ? '分类修改成功' : '分类新增成功', 'success');
+          rongAdminCloseModal(rongModal);
+          rongLoadList();
+        } catch (rongErr) {
+          console.error('[rong_admin] 分类保存失败：', rongErr);
+          rongAdminToast(rongErr.message || '分类保存失败', 'error');
+        } finally {
+          rongSaveBtn.disabled = false;
+        }
+      }
+
+      async function rongDeleteCategory(id) {
+        const rongItem = rongCategoryMap[id];
+        const rongName = rongItem ? rongItem.rong_name : '该分类';
+        const rongOk = await rongAdminConfirm('确定删除分类「' + rongName + '」吗？删除后不可恢复。');
+        if (!rongOk) {
+          return;
+        }
+        try {
+          const rongJson = await rongAdminFetch('/api/rong/admin/category/delete', {
+            method: 'POST',
+            body: { rong_id: id }
+          });
+          if (rongJson.code !== 0) {
+            throw new Error(rongJson.msg || '删除失败');
+          }
+          rongAdminToast('分类删除成功', 'success');
+          rongLoadList();
+        } catch (rongErr) {
+          console.error('[rong_admin] 分类删除失败：', rongErr);
+          rongAdminToast(rongErr.message || '分类删除失败', 'error');
+        }
+      }
+
+      function rongBindEvents() {
+        document.getElementById('rongCategorySearch').addEventListener('click', function () {
+          rongKw = rongKwInput.value.trim();
+          rongPage = 1;
+          rongLoadList();
+        });
+
+        rongKwInput.addEventListener('keydown', function (rongEvent) {
+          if (rongEvent.key === 'Enter') {
+            rongEvent.preventDefault();
+            document.getElementById('rongCategorySearch').click();
+          }
+        });
+
+        document.getElementById('rongCategoryReset').addEventListener('click', function () {
+          rongKwInput.value = '';
+          rongKw = '';
+          rongPage = 1;
+          rongLoadList();
+        });
+
+        document.getElementById('rongCategoryRefresh').addEventListener('click', function () {
+          rongLoadList();
+        });
+
+        document.getElementById('rongCategoryCreate').addEventListener('click', rongOpenCreate);
+
+        rongTbody.addEventListener('click', function (rongEvent) {
+          const rongBtn = rongEvent.target.closest('button[data-action]');
+          if (!rongBtn) {
+            return;
+          }
+          const rongId = rongBtn.getAttribute('data-id');
+          if (rongBtn.getAttribute('data-action') === 'edit') {
+            rongOpenEdit(rongId);
+          } else if (rongBtn.getAttribute('data-action') === 'delete') {
+            rongDeleteCategory(rongId);
+          }
+        });
+
+        rongForm.addEventListener('submit', rongSaveCategory);
+        rongForm.addEventListener('input', function (rongEvent) {
+          if (rongEvent.target.matches('.rong_input, .rong_textarea')) {
+            rongClearFieldError(rongEvent.target);
+          }
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        if (!rongAdminGuard()) {
+          return;
+        }
+        rongAdminRenderSidebar('category');
+        rongBindEvents();
+        rongLoadList();
+      });
+    })();
+  </script>
+</body>
+</html>
