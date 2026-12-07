@@ -20,10 +20,27 @@
     if (rongAsideName) {
       rongAsideName.textContent = rongName;
     }
+    var rongRole = rongUser.rong_role || 'user';
+    var rongIsAdmin = rongRole === 'admin';
     var rongRoleEl = rongEl('rongProfileRole');
     if (rongRoleEl) {
-      var rongRole = rongUser.rong_role || 'user';
-      rongRoleEl.textContent = rongRole === 'admin' ? '管理员' : '普通用户';
+      rongRoleEl.textContent = rongIsAdmin ? '管理员' : '普通用户';
+    }
+    var rongAdminEntry = rongEl('rongAdminEntry');
+    if (rongAdminEntry) {
+      if (rongIsAdmin) {
+        rongAdminEntry.textContent = '进入管理端';
+        rongAdminEntry.setAttribute('href', 'admin/index.html');
+        rongAdminEntry.classList.remove('rong_is_disabled');
+      } else {
+        rongAdminEntry.textContent = '仅管理员可进入';
+        rongAdminEntry.removeAttribute('href');
+        rongAdminEntry.classList.add('rong_is_disabled');
+      }
+    }
+    var rongAdminLinks = document.querySelectorAll('.rong_admin_link');
+    for (var rongLinkIndex = 0; rongLinkIndex < rongAdminLinks.length; rongLinkIndex++) {
+      rongAdminLinks[rongLinkIndex].style.display = rongIsAdmin ? '' : 'none';
     }
     var rongUsernameEl = rongEl('rongProfileUsername');
     if (rongUsernameEl) {
@@ -178,6 +195,12 @@
           window.location.href = 'login.html?redirect=' + encodeURIComponent('admin/index.html');
           return;
         }
+        var rongCurrentUser = rongGetUser() || {};
+        if (rongCurrentUser.rong_role !== 'admin') {
+          rongEvent.preventDefault();
+          rongToast('仅管理员可进入管理端', 'error');
+          return;
+        }
         console.log('[rong_profile] 进入管理端：admin/index.html');
       });
     }
@@ -235,6 +258,11 @@
     rongRenderFavorites();
     rongBindActions();
     rongSyncThemeButtons();
+
+    var rongParams = new URLSearchParams(window.location.search);
+    if (rongParams.get('forbidden') === '1') {
+      rongToast('仅管理员可访问后台管理', 'error');
+    }
 
     // 用后端接口刷新一次用户信息，失败时继续使用本地缓存
     rongFetch(RONG_API_BASE + '/user/info')

@@ -360,3 +360,11 @@ body.rong_theme_light .rong_admin_addr code {
     align-items: flex-start;
   }
 }
+
+/* 管理端入口：非管理员禁用 */
+.rong_is_disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  pointer-events: none;
+  filter: grayscale(0.4);
+}

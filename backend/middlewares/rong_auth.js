@@ -20,4 +20,18 @@ function rongAuth(req, res, next) {
   next();
 }
 
+/**
+ * 管理员鉴权中间件：在登录态基础上校验 rong_role === 'admin'
+ * 未登录返回 401；已登录但非管理员返回 403
+ */
+function rongAdminAuth(req, res, next) {
+  rongAuth(req, res, function () {
+    if (!req.rongUser || req.rongUser.rong_role !== 'admin') {
+      return res.json({ code: 403, msg: '无管理员权限', data: null });
+    }
+    next();
+  });
+}
+
 module.exports = rongAuth;
+module.exports.rongAdminAuth = rongAdminAuth;

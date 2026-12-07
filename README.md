@@ -204,3 +204,9 @@ npm start
 - Node 24 环境下 `sqlite3` 原生模块安装不稳定，因此改用 Node 内置的 `node:sqlite`，数据库仍为 SQLite，文件位于 `backend/data/`。
 - ECharts 使用 `frontend/js/echarts.min.js` 本地文件，不通过 CDN 加载。
 - 首页背景动画由 Canvas 绘制，页面导航数据来自 `/api/rong/page/list`，加载失败时自动回退到默认入口。
+
+### 管理员权限
+
+- `/api/rong/admin/*` 在 token 基础上校验 `rong_role === 'admin'`。
+- 未登录返回 `code=401`；普通用户返回 `code=403`，前端管理页自动跳回“我的”页面。
+- “我的”页面仅对管理员显示可点击的“进入管理端”按钮，普通用户显示“仅管理员可进入”。

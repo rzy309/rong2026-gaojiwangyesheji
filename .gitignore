@@ -19,3 +19,15 @@ Thumbs.db
 .vscode/
 .idea/
 *.log
+
+# 课程说明、密钥与临时文件
+其他说明.txt
+项目说明.txt
+高级网页设计I 三级项目实验指导书.docx
+~$*
+.trae/
+.trae-html-share-packages/
+
+# 报告副本（保留主报告）
+高级网页设计I 三级项目报告2026_含截图.doc
+高级网页设计I 三级项目报告2026_含截图.docx

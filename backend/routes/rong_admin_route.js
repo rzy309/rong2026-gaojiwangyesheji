@@ -3,12 +3,12 @@
 
 const express = require('express');
 const rongAdminController = require('../controllers/rong_admin_controller');
-const rongAuth = require('../middlewares/rong_auth');
+const { rongAdminAuth } = require('../middlewares/rong_auth');
 
 const rongAdminRoute = express.Router();
 
 // 后台全部接口统一鉴权
-rongAdminRoute.use(rongAuth);
+rongAdminRoute.use(rongAdminAuth);
 
 // 文章管理
 rongAdminRoute.get('/article/list', rongAdminController.rongArticleList);

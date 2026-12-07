@@ -55,6 +55,15 @@ function rongAdminGuard() {
     rongAdminRedirectLogin();
     return false;
   }
+  const rongUser = rongAdminGetUser();
+  if (!rongUser || rongUser.rong_role !== 'admin') {
+    console.error('[rong_admin] 当前账号不是管理员，禁止访问后台页面：', rongUser);
+    if (!rongAdminRedirecting) {
+      rongAdminRedirecting = true;
+      window.location.href = '../profile.html?forbidden=1';
+    }
+    return false;
+  }
   return true;
 }
 
@@ -104,6 +113,18 @@ async function rongAdminFetch(url, options) {
     rongAdminClearAuth();
     rongAdminRedirectLogin();
     throw new Error(rongJson.msg || '登录已失效，请重新登录');
+  }
+
+  if (rongJson.code === 403 || rongRes.status === 403) {
+    console.error('[rong_admin] 当前账号无管理员权限（403）：', rongJson);
+    rongAdminToast(rongJson.msg || '无管理员权限', 'error');
+    if (!rongAdminRedirecting) {
+      rongAdminRedirecting = true;
+      setTimeout(function () {
+        window.location.href = '../profile.html?forbidden=1';
+      }, 800);
+    }
+    throw new Error(rongJson.msg || '无管理员权限');
   }
 
   if (!rongRes.ok) {
