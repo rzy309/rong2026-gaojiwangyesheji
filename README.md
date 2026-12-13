@@ -164,7 +164,17 @@ npm start
 
 或在项目根目录双击 `rong_start.bat`，会自动启动后端并打开前端首页（GBK 编码 + `chcp 936`，避免中文乱码）。
 
-## 六、管理端入口
+## 六、项目发布
+
+| 发布方式 | 地址 |
+| --- | --- |
+| GitHub 公开仓库（推荐） | <https://github.com/rzy309/rong2026-gaojiwangyesheji> |
+| 本地运行 | <http://localhost:9309/> |
+| 管理端首页 | <http://localhost:9309/admin/index.html> |
+
+仓库已设为 Public，可直接 `git clone https://github.com/rzy309/rong2026-gaojiwangyesheji.git` 获取源码；提交记录按功能拆分，commit message 使用 `feat:` / `fix:` / `docs:` 前缀。
+
+## 七、管理端入口
 
 登录普通账号或管理员账号后，进入「我的」页面 `profile.html`，页面中提供**管理端首页**卡片：
 
@@ -181,7 +191,7 @@ npm start
 
 后台所有接口都要求 token，未登录或 token 失效会返回 `code=401` 并由前端跳转登录页。
 
-## 七、数据库表
+## 八、数据库表
 
 | 表名 | 说明 | 测试数据 |
 | --- | --- | --- |
@@ -193,13 +203,13 @@ npm start
 
 建表与测试数据 SQL 见 `backend/rong_database.md`，仅凭该文件即可在新机器上重建数据库。
 
-## 八、文档说明
+## 九、文档说明
 
 - `backend/rong_interface.md`：每个接口的路径、方法、请求参数、成功/失败响应示例与实测记录
 - `backend/rong_database.md`：按执行顺序记录建表、种子数据与验证 SQL
 - `rongziyi_prompt.md`：开发指令与提示词记录
 
-## 九、补充说明
+## 十、补充说明
 
 - Node 24 环境下 `sqlite3` 原生模块安装不稳定，因此改用 Node 内置的 `node:sqlite`，数据库仍为 SQLite，文件位于 `backend/data/`。
 - ECharts 使用 `frontend/js/echarts.min.js` 本地文件，不通过 CDN 加载。
